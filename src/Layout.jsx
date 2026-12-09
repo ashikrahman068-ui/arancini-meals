@@ -15,6 +15,7 @@ import {
   Instagram,
   Music,
   Truck,
+  LogIn,
   ArrowLeft
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -123,6 +124,11 @@ function LayoutContent({ children, currentPageName }) {
     });
   }
 
+  // Guests don't see account-only pages; they get a Log in button instead
+  const visibleNavItems = isAuthenticated
+    ? navigationItems
+    : navigationItems.filter((item) => item.name !== 'Deliveries' && item.name !== 'Orders');
+
   const isActiveRoute = (url) => location.pathname === url;
 
   // Don't show layout for Welcome page
@@ -169,7 +175,7 @@ function LayoutContent({ children, currentPageName }) {
 
             {/* Desktop Navigation */}
             <nav className="hidden lg:flex items-center space-x-1">
-              {navigationItems.map((item) => (
+              {visibleNavItems.map((item) => (
                 <Link
                   key={item.name}
                   to={item.url}
@@ -190,6 +196,17 @@ function LayoutContent({ children, currentPageName }) {
               ))}
             </nav>
 
+            <div className="flex items-center gap-2">
+            {!isAuthenticated && (
+              <Button
+                className="bg-green-600 hover:bg-green-700 text-white min-h-[44px]"
+                onClick={() => base44.auth.redirectToLogin(window.location.href)}
+                aria-label="Log in"
+              >
+                <LogIn className="w-4 h-4 mr-2" />
+                Log in
+              </Button>
+            )}
             {/* Mobile menu button */}
             <Button
               variant="ghost"
@@ -200,6 +217,7 @@ function LayoutContent({ children, currentPageName }) {
             >
               {isMobileMenuOpen ? <X className="w-5 h-5" /> : <Menu className="w-5 h-5" />}
             </Button>
+            </div>
           </div>
         </div>
 
@@ -207,7 +225,7 @@ function LayoutContent({ children, currentPageName }) {
         {isMobileMenuOpen && (
           <div className="lg:hidden bg-[hsl(var(--theme-background-background-2))] border-t border-[hsl(var(--theme-secondary-border-1))]">
             <div className="px-4 py-3 space-y-1">
-              {navigationItems.map((item) => (
+              {visibleNavItems.map((item) => (
                 <Link
                   key={item.name}
                   to={item.url}

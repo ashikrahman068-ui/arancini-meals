@@ -1,4 +1,3 @@
-
 import React from "react";
 import { useCart } from "../components/cart/CartContext";
 import { Button } from "@/components/ui/button";
@@ -17,6 +16,8 @@ import {
 } from "lucide-react";
 import { Link, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
+import { base44 } from "@/api/base44Client";
+import { useAuth } from "@/lib/AuthContext";
 
 export default function Cart() {
   const { 
@@ -28,6 +29,7 @@ export default function Cart() {
     getTotalItems 
   } = useCart();
   const navigate = useNavigate();
+  const { isAuthenticated } = useAuth();
 
   const subtotal = getTotalPrice();
   const deliveryFee = subtotal > 50 ? 0 : 7.99;
@@ -35,6 +37,11 @@ export default function Cart() {
   const total = subtotal + deliveryFee + tax;
 
   const handleProceedToCheckout = () => {
+    // Guests sign in first, then land straight back in checkout with their cart
+    if (!isAuthenticated) {
+      base44.auth.redirectToLogin(createPageUrl("Checkout"));
+      return;
+    }
     navigate(createPageUrl("Checkout"));
   };
 

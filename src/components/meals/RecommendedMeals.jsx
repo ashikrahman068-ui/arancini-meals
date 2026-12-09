@@ -1,16 +1,20 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
 import MealCard from './MealCard';
+import { useAuth } from '@/lib/AuthContext';
 import { Sparkles, Loader2 } from 'lucide-react';
 
 export default function RecommendedMeals({ currentMealId, context = 'general', title }) {
   const [recommendations, setRecommendations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+  const { isAuthenticated } = useAuth();
 
+  // Recommendations are personal, so guests simply don't see the section
   useEffect(() => {
-    loadRecommendations();
-  }, [currentMealId, context]);
+    if (isAuthenticated) loadRecommendations();
+    else setLoading(false);
+  }, [currentMealId, context, isAuthenticated]);
 
   const loadRecommendations = async () => {
     setLoading(true);
@@ -24,7 +28,6 @@ export default function RecommendedMeals({ currentMealId, context = 'general', t
 
       setRecommendations(response.data.recommendations || []);
     } catch (err) {
-      console.error('Failed to load recommendations:', err);
       setError('Unable to load recommendations');
       setRecommendations([]);
     } finally {

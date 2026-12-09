@@ -54,7 +54,8 @@ export default defineConfig({
         skipWaiting: true,
         clientsClaim: true,
         navigateFallback: '/index.html',
-        navigateFallbackDenylist: [/^\/api/, /^\/base44/],
+        // /login is served by the platform: the offline cache must never answer it
+        navigateFallbackDenylist: [/^\/api/, /^\/base44/, /^\/login/],
       },
 
       devOptions: {

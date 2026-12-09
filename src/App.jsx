@@ -11,6 +11,7 @@ import { AuthProvider, useAuth } from '@/lib/AuthContext';
 import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import AuthGate from '@/components/AuthGate';
+import LoginRecovery from '@/components/LoginRecovery';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -21,8 +22,8 @@ const LayoutWrapper = ({ children, currentPageName }) => Layout ?
   : <>{children}</>;
 
 const GATED_PAGES = new Set([
-  'Cart', 'Checkout', 'SubscriptionCheckout', 'Account', 'Orders',
-  'Deliveries', 'Subscriptions', 'ManageSubscription', 'MealPlanner',
+  'Checkout', 'SubscriptionCheckout', 'Account', 'Orders',
+  'Deliveries', 'ManageSubscription', 'MealPlanner',
   'AdminData', 'ManageBlog', 'MealPopularity'
 ]);
 
@@ -63,7 +64,12 @@ const AuthenticatedApp = () => {
           }
         />
       ))}
-      <Route path="*" element={<PageNotFound />} />
+      <Route path="/login" element={<LoginRecovery />} />
+      <Route path="*" element={
+        <LayoutWrapper currentPageName="NotFound">
+          <PageNotFound />
+        </LayoutWrapper>
+      } />
     </Routes>
   );
 };

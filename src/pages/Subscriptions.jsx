@@ -119,8 +119,7 @@ export default function Subscriptions() {
         setCurrentSubscription(subscriptions[0]);
       }
     } catch (error) {
-      console.error('Error fetching user data:', error);
-      toast.error('Please log in to view subscription plans');
+      // Guests can browse plans and prices without an account
     } finally {
       setLoading(false);
     }
@@ -128,8 +127,8 @@ export default function Subscriptions() {
 
   const handleSubscribe = (plan) => {
     if (!user) {
-      toast.error('Please log in to subscribe');
-      base44.auth.redirectToLogin();
+      // Sign in first, then continue straight to checkout for the chosen plan
+      base44.auth.redirectToLogin(`${createPageUrl('SubscriptionCheckout')}?planId=${plan.id}`);
       return;
     }
 
