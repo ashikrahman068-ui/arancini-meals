@@ -110,53 +110,12 @@ export default function Checkout() {
 
       const order = await base44.entities.Order.create(orderData);
 
-      // Prepare items for Stripe checkout
-      const checkoutItems = items.map(item => {
-        const checkoutItem = {
-          name: item.name,
-          description: item.description || item.name || 'Meal item',
-          price: item.price,
-          quantity: item.quantity
-        };
-        
-        // Only include image_url if it's a valid HTTP(S) URL
-        if (item.image_url && (item.image_url.startsWith('http://') || item.image_url.startsWith('https://'))) {
-          checkoutItem.image_url = item.image_url;
-        }
-        
-        return checkoutItem;
-      });
-
-      // Add delivery fee if applicable
-      if (deliveryFee > 0) {
-        checkoutItems.push({
-          name: 'Delivery Fee',
-          description: 'Standard delivery',
-          price: deliveryFee,
-          quantity: 1
-        });
-      }
-
-      // Add tax
-      checkoutItems.push({
-        name: 'Tax',
-        description: 'Sales tax',
-        price: tax,
-        quantity: 1
-      });
-
-      // Create Stripe checkout session
-      const response = await base44.functions.invoke('createCheckout', {
-        items: checkoutItems,
+      // Create Stripe checkout session (prices are calculated on the server from the order)
+      const result = await base44.functions.invoke('createCheckout', {
         mode: 'payment',
-        orderId: order.id,
-        metadata: {
-          delivery_date: format(deliveryDate, 'yyyy-MM-dd'),
-          delivery_time_slot: deliveryTimeSlot
-        }
+        orderId: order.id
       });
-
-      console.log('Checkout response:', response);
+      const response = result?.data || result;
 
       // Check if response has url property
       if (response?.url) {

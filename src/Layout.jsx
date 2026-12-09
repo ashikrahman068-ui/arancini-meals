@@ -57,10 +57,7 @@ function LayoutContent({ children, currentPageName }) {
           if (isNewUser || explicitNewSignup) {
             sessionStorage.removeItem('new_signup');
             
-            await base44.functions.invoke('hubspotSyncContact', {
-              email: user.email,
-              full_name: user.full_name
-            });
+            await base44.functions.invoke('hubspotSyncContact', {});
             
             console.log('New user synced to HubSpot:', user.email);
           }

@@ -1,106 +1,77 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 
-Deno.serve(async (req) => {
+const DEAL_STAGES = {
+    'pending': 'appointmentscheduled',
+    'confirmed': 'qualifiedtobuy',
+    'preparing': 'presentationscheduled',
+    'ready': 'decisionmakerboughtin',
+    'delivered': 'closedwon',
+    'cancelled': 'closedlost'
+};
+
+export default async function(req) {
     try {
         const base44 = createClientFromRequest(req);
-        const user = await base44.auth.me();
-
-        if (!user) {
-            return Response.json({ error: 'Unauthorized' }, { status: 401 });
-        }
+        const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
+        if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
         const hubspotApiKey = Deno.env.get("HUBSPOT_API_KEY");
-        if (!hubspotApiKey) {
-            return Response.json({ error: 'HubSpot API key not configured' }, { status: 500 });
+        if (!hubspotApiKey) return Response.json({ error: 'HubSpot is not configured' }, { status: 500 });
+
+        const { order_id } = await req.json().catch(() => ({}));
+        if (!order_id) return Response.json({ error: 'order_id is required' }, { status: 400 });
+
+        // Deal data comes from the stored order, never from the request.
+        const order = await base44.asServiceRole.entities.Order.get(order_id)
+            .catch((e) => (e.status === 404 ? null : Promise.reject(e)));
+        if (!order || (user.role !== 'admin' && order.customer_email !== user.email)) {
+            return Response.json({ error: 'Order not found' }, { status: 404 });
         }
 
-        const { order_id, order_number, total, items, status } = await req.json();
-
-        // First, find or create the contact
-        let contactId;
-        const searchResponse = await fetch(`https://api.hubapi.com/crm/v3/objects/contacts/search`, {
+        const headers = { 'Authorization': `Bearer ${hubspotApiKey}`, 'Content-Type': 'application/json' };
+        const hubspot = (path, body) => fetch(`https://api.hubapi.com/crm/v3/objects/${path}`, {
             method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${hubspotApiKey}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify({
-                filterGroups: [{
-                    filters: [{
-                        propertyName: 'email',
-                        operator: 'EQ',
-                        value: user.email
-                    }]
-                }]
-            })
-        });
+            headers,
+            body: JSON.stringify(body),
+            signal: AbortSignal.timeout(10000)
+        }).then((res) => res.json());
 
-        const searchData = await searchResponse.json();
-        if (searchData.results && searchData.results.length > 0) {
-            contactId = searchData.results[0].id;
-        } else {
-            // Create contact if not exists
-            const contactResponse = await fetch('https://api.hubapi.com/crm/v3/objects/contacts', {
-                method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${hubspotApiKey}`,
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    properties: {
-                        email: user.email,
-                        firstname: user.full_name?.split(' ')[0] || '',
-                        lastname: user.full_name?.split(' ').slice(1).join(' ') || ''
-                    }
-                })
+        // Find or create the contact for the order's customer
+        const searchData = await hubspot('contacts/search', {
+            filterGroups: [{ filters: [{ propertyName: 'email', operator: 'EQ', value: order.customer_email }] }]
+        });
+        let contactId = searchData.results?.[0]?.id;
+        if (!contactId) {
+            const isOwnOrder = order.customer_email === user.email;
+            const contactData = await hubspot('contacts', {
+                properties: {
+                    email: order.customer_email,
+                    firstname: isOwnOrder ? user.full_name?.split(' ')[0] || '' : '',
+                    lastname: isOwnOrder ? user.full_name?.split(' ').slice(1).join(' ') || '' : ''
+                }
             });
-            const contactData = await contactResponse.json();
             contactId = contactData.id;
         }
 
-        // Map order status to deal stage
-        const dealStageMap = {
-            'pending': 'appointmentscheduled',
-            'confirmed': 'qualifiedtobuy',
-            'preparing': 'presentationscheduled',
-            'ready': 'decisionmakerboughtin',
-            'delivered': 'closedwon',
-            'cancelled': 'closedlost'
-        };
-
-        // Create deal
-        const dealData = {
+        const deal = await hubspot('deals', {
             properties: {
-                dealname: `Order ${order_number || order_id}`,
-                amount: total,
-                dealstage: dealStageMap[status] || 'appointmentscheduled',
+                dealname: `Order ${order.order_number || order.id}`,
+                amount: order.total,
+                dealstage: DEAL_STAGES[order.status] || 'appointmentscheduled',
                 pipeline: 'default',
-                order_id: order_id,
-                order_number: order_number || '',
+                order_id: order.id,
+                order_number: order.order_number || '',
                 closedate: new Date().toISOString().split('T')[0],
-                description: items ? `Items: ${items.map(i => `${i.meal_name} (${i.quantity})`).join(', ')}` : ''
+                description: order.items ? `Items: ${order.items.map((i) => `${i.meal_name} (${i.quantity})`).join(', ')}` : ''
             },
             associations: [
-                {
-                    to: { id: contactId },
-                    types: [{ associationCategory: "HUBSPOT_DEFINED", associationTypeId: 3 }]
-                }
+                { to: { id: contactId }, types: [{ associationCategory: "HUBSPOT_DEFINED", associationTypeId: 3 }] }
             ]
-        };
-
-        const dealResponse = await fetch('https://api.hubapi.com/crm/v3/objects/deals', {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${hubspotApiKey}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(dealData)
         });
 
-        const dealResult = await dealResponse.json();
-        return Response.json({ success: true, deal: dealResult, contact_id: contactId });
-
+        return Response.json({ success: true, deal_id: deal.id, contact_id: contactId });
     } catch (error) {
-        return Response.json({ error: error.message }, { status: 500 });
+        console.error('HubSpot deal error:', error);
+        return Response.json({ error: 'Failed to sync order to HubSpot' }, { status: 500 });
     }
-});
+}

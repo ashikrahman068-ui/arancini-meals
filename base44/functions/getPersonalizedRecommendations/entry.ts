@@ -76,7 +76,7 @@ Return ONLY meal IDs that best match, ordered by relevance. Consider:
 Respond with a JSON array of meal IDs, e.g., ["id1", "id2", "id3"]`;
 
         // Get AI recommendations
-        const recommendations = await base44.integrations.Core.InvokeLLM({
+        const recommendations = await base44.asServiceRole.integrations.Core.InvokeLLM({
             prompt: prompt,
             response_json_schema: {
                 type: "object",

@@ -1,84 +1,52 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 
-Deno.serve(async (req) => {
+// Syncs the signed-in user's own profile to HubSpot. Nothing is read from the request.
+export default async function(req) {
     try {
         const base44 = createClientFromRequest(req);
-        const user = await base44.auth.me();
-
-        if (!user) {
-            return Response.json({ error: 'Unauthorized' }, { status: 401 });
-        }
+        const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
+        if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
         const hubspotApiKey = Deno.env.get("HUBSPOT_API_KEY");
-        if (!hubspotApiKey) {
-            return Response.json({ error: 'HubSpot API key not configured' }, { status: 500 });
-        }
+        if (!hubspotApiKey) return Response.json({ error: 'HubSpot is not configured' }, { status: 500 });
 
-        const { email, full_name, referral_code } = await req.json();
+        const headers = { 'Authorization': `Bearer ${hubspotApiKey}`, 'Content-Type': 'application/json' };
+        const hubspot = (method, path, body) => fetch(`https://api.hubapi.com/crm/v3/objects/contacts${path}`, {
+            method,
+            headers,
+            body: JSON.stringify(body),
+            signal: AbortSignal.timeout(10000)
+        });
 
-        // Create or update contact in HubSpot
         const contactData = {
             properties: {
-                email: email || user.email,
-                firstname: full_name?.split(' ')[0] || user.full_name?.split(' ')[0] || '',
-                lastname: full_name?.split(' ').slice(1).join(' ') || user.full_name?.split(' ').slice(1).join(' ') || '',
+                email: user.email,
+                firstname: user.full_name?.split(' ')[0] || '',
+                lastname: user.full_name?.split(' ').slice(1).join(' ') || '',
                 lifecyclestage: 'customer',
                 hs_lead_status: 'NEW',
-                referral_code: referral_code || ''
+                referral_code: user.referral_code || ''
             }
         };
 
-        // Try to create contact
-        const response = await fetch('https://api.hubapi.com/crm/v3/objects/contacts', {
-            method: 'POST',
-            headers: {
-                'Authorization': `Bearer ${hubspotApiKey}`,
-                'Content-Type': 'application/json'
-            },
-            body: JSON.stringify(contactData)
-        });
+        const response = await hubspot('POST', '', contactData);
 
         if (response.status === 409) {
             // Contact already exists, update instead
-            const searchResponse = await fetch(`https://api.hubapi.com/crm/v3/objects/contacts/search`, {
-                method: 'POST',
-                headers: {
-                    'Authorization': `Bearer ${hubspotApiKey}`,
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    filterGroups: [{
-                        filters: [{
-                            propertyName: 'email',
-                            operator: 'EQ',
-                            value: email || user.email
-                        }]
-                    }]
-                })
-            });
+            const searchData = await hubspot('POST', '/search', {
+                filterGroups: [{ filters: [{ propertyName: 'email', operator: 'EQ', value: user.email }] }]
+            }).then((res) => res.json());
 
-            const searchData = await searchResponse.json();
-            if (searchData.results && searchData.results.length > 0) {
-                const contactId = searchData.results[0].id;
-                
-                const updateResponse = await fetch(`https://api.hubapi.com/crm/v3/objects/contacts/${contactId}`, {
-                    method: 'PATCH',
-                    headers: {
-                        'Authorization': `Bearer ${hubspotApiKey}`,
-                        'Content-Type': 'application/json'
-                    },
-                    body: JSON.stringify(contactData)
-                });
-
-                const updateData = await updateResponse.json();
-                return Response.json({ success: true, contact: updateData, updated: true });
+            const contactId = searchData.results?.[0]?.id;
+            if (contactId) {
+                await hubspot('PATCH', `/${contactId}`, contactData);
+                return Response.json({ success: true, updated: true });
             }
         }
 
-        const data = await response.json();
-        return Response.json({ success: true, contact: data, created: true });
-
+        return Response.json({ success: true, created: true });
     } catch (error) {
-        return Response.json({ error: error.message }, { status: 500 });
+        console.error('HubSpot contact sync error:', error);
+        return Response.json({ error: 'Failed to sync contact to HubSpot' }, { status: 500 });
     }
-});
+}

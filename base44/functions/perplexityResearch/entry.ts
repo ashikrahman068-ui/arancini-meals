@@ -10,10 +10,16 @@ Deno.serve(async (req) => {
       return Response.json({ error: 'Unauthorized' }, { status: 401 });
     }
 
-    // Get request body
-    const { query, model = 'llama-3.1-sonar-large-128k-online' } = await req.json();
+    // Research is a paid tool for blog admins only
+    if (user.role !== 'admin') {
+      return Response.json({ error: 'Forbidden' }, { status: 403 });
+    }
+
+    // Get request body (the model is fixed server-side)
+    const { query } = await req.json();
+    const model = 'llama-3.1-sonar-large-128k-online';
     
-    if (!query) {
+    if (!query || typeof query !== 'string' || query.length > 2000) {
       return Response.json({ error: 'Query is required' }, { status: 400 });
     }
 
@@ -51,9 +57,8 @@ Deno.serve(async (req) => {
       const errorText = await response.text();
       console.error('Perplexity API error:', errorText);
       return Response.json({ 
-        error: 'Failed to get research from Perplexity',
-        details: errorText 
-      }, { status: response.status });
+        error: 'Failed to get research from Perplexity'
+      }, { status: 502 });
     }
 
     const data = await response.json();
@@ -70,8 +75,7 @@ Deno.serve(async (req) => {
   } catch (error) {
     console.error('Error in perplexityResearch:', error);
     return Response.json({ 
-      error: 'Internal server error',
-      details: error.message 
+      error: 'Internal server error'
     }, { status: 500 });
   }
 });

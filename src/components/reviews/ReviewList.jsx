@@ -41,7 +41,7 @@ export default function ReviewList({ reviews }) {
               <div>
                 <div className="flex items-center gap-2">
                   <span className="font-semibold text-gray-900">
-                    {review.user_email?.split('@')[0]}
+                    {review.user_email?.split('@')[0] || 'Verified customer'}
                   </span>
                   <Badge variant="secondary" className={getSentimentBadge(review.sentiment)}>
                     {review.sentiment}

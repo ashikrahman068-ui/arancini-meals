@@ -96,13 +96,14 @@ export default function SubscriptionCheckout() {
 
     setValidatingReferral(true);
     try {
-      const users = await base44.entities.User.filter({ referral_code: referralCode.toUpperCase() });
-      if (users.length > 0 && users[0].email !== user.email) {
+      const result = await base44.functions.invoke('validateReferralCode', { code: referralCode });
+      const status = (result?.data || result)?.status;
+      if (status === 'valid') {
         setReferralDiscount(10);
         toast.success('Referral code applied! $10 discount added.');
       } else {
         setReferralDiscount(0);
-        if (users.length > 0 && users[0].email === user.email) {
+        if (status === 'own') {
           toast.error("You can't use your own referral code!");
         } else {
           toast.error('Invalid referral code');
@@ -191,11 +192,6 @@ export default function SubscriptionCheckout() {
       // Create draft and subscription via backend
       const draftResponse = await base44.functions.invoke('createSubscriptionDraft', {
         plan_id: planId,
-        plan_name: plan.name,
-        plan_type: plan.frequency,
-        meals_per_week: plan.mealsPerWeek,
-        price_per_delivery: plan.price,
-        discount_percentage: plan.savings,
         selected_meals: selectedMeals,
         dietary_preferences: formData.dietaryPreferences,
         delivery_schedule: {
@@ -233,51 +229,12 @@ export default function SubscriptionCheckout() {
       
 
 
-      // Create Stripe checkout for subscription
-      const intervalMap = {
-        'weekly': 'week',
-        'bi-weekly': 'week',
-        'monthly': 'month'
-      };
-
-      const intervalCountMap = {
-        'weekly': 1,
-        'bi-weekly': 2,
-        'monthly': 1
-      };
-
-      const checkoutItems = [{
-        name: `${plan.name} Subscription`,
-        description: `${plan.mealsPerWeek} meals per ${plan.frequency}`,
-        price: currentTotal,
-        quantity: 1,
-        recurring: {
-          interval: intervalMap[plan.frequency],
-          interval_count: intervalCountMap[plan.frequency]
-        }
-      }];
-
-      console.log('Creating checkout with:', {
-        items: checkoutItems,
-        mode: 'subscription',
-        subscriptionId: newSubscription.id
-      });
-
+      // Create Stripe checkout for subscription (the price is calculated on the server from the plan)
       const checkoutResponse = await base44.functions.invoke('createCheckout', {
-        items: checkoutItems,
         mode: 'subscription',
         subscriptionId: newSubscription.id,
-        metadata: {
-          subscription_id: newSubscription.id,
-          draft_id: draft.id,
-          plan_name: plan.name,
-          meals_per_week: plan.mealsPerWeek,
-          referral_code: referralCode || '',
-          payment_method: paymentMethod
-        }
+        draftId: draft.id
       });
-
-      console.log('Checkout response:', checkoutResponse);
 
       // Check for error in checkout response
       if (checkoutResponse?.error) {

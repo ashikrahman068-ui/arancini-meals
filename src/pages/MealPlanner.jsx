@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from "react";
-import { InvokeLLM } from "@/integrations/Core";
+import { base44 } from "@/api/base44Client";
 import { Meal } from "@/entities/Meal";
 import { MealPlan } from "@/entities/MealPlan";
 import { User } from "@/entities/User";
@@ -55,56 +55,13 @@ export default function MealPlanner() {
     setError(null);
     setGeneratedPlan(null);
 
-    const mealContext = allMeals
-      .filter(m => m.is_available !== false)
-      .map(m => ({
-        id: m.id,
-        // Removed `name: m.name` from mealContext to simplify the input for the AI and reduce potential for hallucination/misuse of meal names.
-        // The AI should focus solely on the ID and other structural properties.
-        category: m.category,
-        calories: m.nutrition?.calories,
-        dietary_tags: m.dietary_tags
-    }));
-
-    const prompt = `
-      You are an expert nutritionist creating a 7-day meal plan. Your primary goal is to adhere strictly to the user's preferences and the available meals.
-
-      Client's Goal: ${prefs.fitness_goal}
-      Client's Dietary Needs: ${prefs.dietary_restrictions.join(', ') || 'None'}
-      Target Daily Calories: Approximately ${prefs.target_calories} calories.
-      Meals per day: 3 (breakfast, lunch, dinner).
-
-      CRITICAL INSTRUCTIONS:
-      1.  You MUST ONLY use the exact meal 'id' from the "Available Meals" list provided below.
-      2.  Do NOT invent, create, or hallucinate any meal IDs. If a suitable meal is not found, it is better to leave a slot empty (use null) than to invent an ID.
-      3.  Ensure the meal's 'category' perfectly matches the meal slot (e.g., 'breakfast' category for the breakfast slot).
-      4.  Strictly respect the client's dietary needs by checking the 'dietary_tags'.
-      5.  Aim to get as close as possible to the target daily calories.
-
-      Available Meals (JSON format, use only the 'id' field for your response):
-      ${JSON.stringify(mealContext, null, 2)}
-
-      FINAL VALIDATION: Before providing the JSON output, double-check that every single meal ID you have chosen is present in the "Available Meals" list above. An invalid ID will cause the system to fail.
-
-      Your output MUST be a valid JSON object following the specified schema. Do not include any text, notes, or explanations outside of the JSON object.
-    `;
-    
-    const response_json_schema = {
-      type: "object",
-      properties: {
-        monday: { type: "object", properties: { breakfast: { type: "string", description: "The ID of the breakfast meal from the available meals list." }, lunch: { type: "string", description: "The ID of the lunch meal from the available meals list." }, dinner: { type: "string", description: "The ID of the dinner meal from the available meals list." } }, required: ["breakfast", "lunch", "dinner"] },
-        tuesday: { type: "object", properties: { breakfast: { type: "string", description: "The ID of the breakfast meal from the available meals list." }, lunch: { type: "string", description: "The ID of the lunch meal from the available meals list." }, dinner: { type: "string", description: "The ID of the dinner meal from the available meals list." } }, required: ["breakfast", "lunch", "dinner"] },
-        wednesday: { type: "object", properties: { breakfast: { type: "string", description: "The ID of the breakfast meal from the available meals list." }, lunch: { type: "string", description: "The ID of the lunch meal from the available meals list." }, dinner: { type: "string", description: "The ID of the dinner meal from the available meals list." } }, required: ["breakfast", "lunch", "dinner"] },
-        thursday: { type: "object", properties: { breakfast: { type: "string", description: "The ID of the breakfast meal from the available meals list." }, lunch: { type: "string", description: "The ID of the lunch meal from the available meals list." }, dinner: { type: "string", description: "The ID of the dinner meal from the available meals list." } }, required: ["breakfast", "lunch", "dinner"] },
-        friday: { type: "object", properties: { breakfast: { type: "string", description: "The ID of the breakfast meal from the available meals list." }, lunch: { type: "string", description: "The ID of the lunch meal from the available meals list." }, dinner: { type: "string", description: "The ID of the dinner meal from the available meals list." } }, required: ["breakfast", "lunch", "dinner"] },
-        saturday: { type: "object", properties: { breakfast: { type: "string", description: "The ID of the breakfast meal from the available meals list." }, lunch: { type: "string", description: "The ID of the lunch meal from the available meals list." }, dinner: { type: "string", description: "The ID of the dinner meal from the available meals list." } }, required: ["breakfast", "lunch", "dinner"] },
-        sunday: { type: "object", properties: { breakfast: { type: "string", description: "The ID of the breakfast meal from the available meals list." }, lunch: { type: "string", description: "The ID of the lunch meal from the available meals list." }, dinner: { type: "string", description: "The ID of the dinner meal from the available meals list." } }, required: ["breakfast", "lunch", "dinner"] }
-      },
-      required: ["monday", "tuesday", "wednesday", "thursday", "friday", "saturday", "sunday"]
-    };
-
     try {
-      const result = await InvokeLLM({ prompt, response_json_schema });
+      const response = await base44.functions.invoke('generateMealPlan', {
+        fitness_goal: prefs.fitness_goal,
+        dietary_restrictions: prefs.dietary_restrictions,
+        target_calories: prefs.target_calories
+      });
+      const result = (response?.data || response)?.plan;
       if (result) {
         // SANITIZE AND VALIDATE THE PLAN
         const sanitizedPlan = { ...result };

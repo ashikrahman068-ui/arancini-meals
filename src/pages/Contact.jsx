@@ -17,11 +17,7 @@ export default function Contact() {
       return;
     }
     setSending(true);
-    await base44.integrations.Core.SendEmail({
-      to: "office@arancinimeals.com",
-      subject: `Contact Form: ${form.name}`,
-      body: `Name: ${form.name}\nEmail: ${form.email}\n\nMessage:\n${form.message}`,
-    });
+    await base44.functions.invoke('sendContactMessage', form);
     toast.success("Message sent! We'll get back to you soon.");
     setForm({ name: "", email: "", message: "" });
     setSending(false);

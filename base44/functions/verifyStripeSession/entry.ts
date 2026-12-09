@@ -1,41 +1,42 @@
-import { createClientFromRequest } from 'npm:@base44/sdk@0.8.4';
+import { createClientFromRequest } from 'npm:@base44/sdk@0.8.54';
 import Stripe from 'npm:stripe@14.11.0';
 
-const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY"));
-
-Deno.serve(async (req) => {
+export default async function(req) {
     try {
         const base44 = createClientFromRequest(req);
-        const user = await base44.auth.me();
+        const user = await base44.auth.me().catch((e) => (e.status === 401 ? null : Promise.reject(e)));
+        if (!user) return Response.json({ error: 'Unauthorized' }, { status: 401 });
 
-        if (!user) {
-            return Response.json({ error: 'Unauthorized' }, { status: 401 });
-        }
-
-        const { sessionId } = await req.json();
-
-        if (!sessionId) {
+        const { sessionId } = await req.json().catch(() => ({}));
+        if (!sessionId || typeof sessionId !== 'string') {
             return Response.json({ error: 'Session ID is required' }, { status: 400 });
         }
 
-        // Retrieve the checkout session from Stripe
-        const session = await stripe.checkout.sessions.retrieve(sessionId);
+        const stripe = new Stripe(Deno.env.get("STRIPE_SECRET_KEY"));
+        const session = await stripe.checkout.sessions.retrieve(sessionId).catch(() => null);
 
-        if (!session) {
+        // The session must have been created for this user (metadata is set server-side only).
+        if (!session || session.metadata?.user_id !== user.id) {
             return Response.json({ error: 'Session not found' }, { status: 404 });
+        }
+
+        // Nothing is activated until Stripe confirms the payment.
+        if (session.status !== 'complete' || session.payment_status !== 'paid') {
+            return Response.json({ error: 'Payment has not been completed' }, { status: 409 });
         }
 
         const subscriptionId = session.metadata?.subscription_id;
         const draftId = session.metadata?.draft_id;
+        const db = base44.asServiceRole.entities;
 
-        // If this is a subscription payment
         if (subscriptionId && session.subscription) {
+            const subscription = await db.Subscription.get(subscriptionId).catch((e) => (e.status === 404 ? null : Promise.reject(e)));
+            if (!subscription || subscription.user_email !== user.email) {
+                return Response.json({ error: 'Subscription not found' }, { status: 404 });
+            }
+
             const stripeSubscription = await stripe.subscriptions.retrieve(session.subscription);
-            
-            // Update subscription with Stripe data using service role
-            const subscription = await base44.asServiceRole.entities.Subscription.get(subscriptionId);
-            
-            await base44.asServiceRole.entities.Subscription.update(subscriptionId, {
+            await db.Subscription.update(subscriptionId, {
                 status: 'active',
                 stripe_subscription_id: stripeSubscription.id,
                 stripe_customer_id: session.customer,
@@ -48,33 +49,18 @@ Deno.serve(async (req) => {
                 }
             });
 
-            // Mark draft as completed if exists
             if (draftId) {
-                try {
-                    await base44.asServiceRole.entities.SubscriptionDraft.update(draftId, {
-                        status: 'completed'
-                    });
-                } catch (error) {
-                    console.error('Error updating draft:', error);
-                }
+                await db.SubscriptionDraft.update(draftId, { status: 'completed' })
+                    .catch((error) => console.error('Error updating draft:', error));
             }
-
-            console.log('Subscription activated via frontend verification:', subscriptionId);
         }
 
-        return Response.json({ 
-            success: true, 
-            session: {
-                id: session.id,
-                status: session.payment_status,
-                subscription: session.subscription
-            }
+        return Response.json({
+            success: true,
+            session: { id: session.id, status: session.payment_status, subscription: session.subscription }
         });
-
     } catch (error) {
         console.error('Session verification error:', error);
-        return Response.json({ 
-            error: error.message 
-        }, { status: 500 });
+        return Response.json({ error: 'Could not verify the payment' }, { status: 500 });
     }
-});
+}
