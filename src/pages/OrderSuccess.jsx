@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { useSearchParams, Link } from 'react-router-dom';
 import { Order } from '@/entities/Order';
+import { base44 } from '@/api/base44Client';
 import { createPageUrl } from '@/utils';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Button } from '@/components/ui/button';
@@ -35,6 +36,17 @@ export default function OrderSuccess() {
         const orders = await Order.list();
         const foundOrder = orders.find(o => o.id === orderId);
         setOrder(foundOrder);
+        // Count each order once, even if the page is refreshed
+        if (foundOrder && !sessionStorage.getItem(`tracked_order_${foundOrder.id}`)) {
+          sessionStorage.setItem(`tracked_order_${foundOrder.id}`, '1');
+          base44.analytics.track({
+            eventName: 'order_completed',
+            properties: {
+              order_total: foundOrder.total ?? null,
+              delivery_suburb: foundOrder.delivery_address?.city ?? null
+            }
+          });
+        }
       } catch (error) {
         console.error('Error fetching order:', error);
       }

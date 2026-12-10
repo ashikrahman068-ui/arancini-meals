@@ -29,7 +29,13 @@ export default function PaymentSuccess() {
   const verifyPayment = async (sessionId) => {
     try {
       // Call backend to verify and activate subscription if needed
-      await base44.functions.invoke('verifyStripeSession', { sessionId });
+      const result = await base44.functions.invoke('verifyStripeSession', { sessionId });
+      // Count each new subscription once (one-off orders also pass through this page)
+      const isSubscription = Boolean((result?.data || result)?.session?.subscription);
+      if (isSubscription && !sessionStorage.getItem(`tracked_subscription_${sessionId}`)) {
+        sessionStorage.setItem(`tracked_subscription_${sessionId}`, '1');
+        base44.analytics.track({ eventName: 'subscription_started' });
+      }
       setProcessing(false);
     } catch (error) {
       console.error('Payment verification error:', error);

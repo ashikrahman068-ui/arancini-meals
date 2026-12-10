@@ -79,6 +79,13 @@ export default function MealPlanner() {
 
         setGeneratedPlan(sanitizedPlan);
         setStep('display');
+        base44.analytics.track({
+          eventName: 'meal_plan_generated',
+          properties: {
+            fitness_goal: prefs.fitness_goal ?? null,
+            target_calories: prefs.target_calories ?? null
+          }
+        });
       } else {
         throw new Error("AI failed to generate a plan.");
       }
