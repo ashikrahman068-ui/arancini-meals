@@ -1,4 +1,5 @@
 import React, { useState, useEffect } from 'react';
+import { setPageMeta } from '@/lib/seo';
 import { Link } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { createPageUrl } from '@/utils';
@@ -45,6 +46,11 @@ export default function BlogPost() {
       if (posts.length > 0) {
         const currentPost = posts[0];
         setPost(currentPost);
+        setPageMeta({
+          title: `${currentPost.seo_title || currentPost.title} | Arancini Meals`,
+          description: currentPost.seo_description || currentPost.excerpt || currentPost.title,
+          image: currentPost.featured_image_url
+        });
 
         // Increment view count
         await base44.entities.BlogPost.update(currentPost.id, {
@@ -162,10 +168,6 @@ export default function BlogPost() {
             <div className="flex items-center gap-2">
               <Clock className="w-4 h-4" />
               <span>{post.reading_time || 5} min read</span>
-            </div>
-            <div className="flex items-center gap-2">
-              <Eye className="w-4 h-4" />
-              <span>{post.views_count || 0} views</span>
             </div>
           </div>
 

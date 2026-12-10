@@ -3,6 +3,7 @@ import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
 import { Input } from "@/components/ui/input";
+import { Sheet, SheetClose, SheetContent, SheetHeader, SheetTitle, SheetTrigger } from "@/components/ui/sheet";
 import { 
   Search, 
   Filter,
@@ -58,6 +59,45 @@ export default function MealFilters({
 
   const hasActiveFilters = activeFilters > 0;
 
+  const filterFields = (
+    <>
+      <div>
+        <label className="text-sm font-medium text-gray-700 mb-2 block">Dietary</label>
+        <Select value={selectedDietary} onValueChange={setSelectedDietary}>
+          <SelectTrigger className="bg-white border-gray-200" aria-label="Dietary"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {dietaryOptions.map(option => (
+              <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+      <div>
+        <label className="text-sm font-medium text-gray-700 mb-2 block">Max Price</label>
+        <Select value={priceRange.toString()} onValueChange={(value) => setPriceRange(Number(value))}>
+          <SelectTrigger className="bg-white border-gray-200" aria-label="Max price"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="10">Under $10</SelectItem>
+            <SelectItem value="15">Under $15</SelectItem>
+            <SelectItem value="20">Under $20</SelectItem>
+            <SelectItem value="0">Any</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+      <div>
+        <label className="text-sm font-medium text-gray-700 mb-2 block">Sort By</label>
+        <Select value={sortBy} onValueChange={setSortBy}>
+          <SelectTrigger className="bg-white border-gray-200" aria-label="Sort by"><SelectValue /></SelectTrigger>
+          <SelectContent>
+            {sortOptions.map(option => (
+              <SelectItem key={option.value} value={option.value}>{option.label}</SelectItem>
+            ))}
+          </SelectContent>
+        </Select>
+      </div>
+    </>
+  );
+
   return (
     <div className="space-y-6">
       {/* Search Bar */}
@@ -72,7 +112,7 @@ export default function MealFilters({
       </div>
 
       {/* Filter Pills */}
-      <div className="flex flex-wrap gap-3">
+      <div className="flex gap-3 overflow-x-auto pb-1 md:flex-wrap [&>button]:shrink-0">
         {categories.slice(1).map(category => (
           <Button
             key={category.value}
@@ -91,57 +131,35 @@ export default function MealFilters({
         ))}
       </div>
 
-      {/* Advanced Filters */}
-      <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-4 bg-gray-50 rounded-xl">
-        <div>
-          <label className="text-sm font-medium text-gray-700 mb-2 block">Dietary</label>
-          <Select value={selectedDietary} onValueChange={setSelectedDietary}>
-            <SelectTrigger className="bg-white border-gray-200">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {dietaryOptions.map(option => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div>
-          <label className="text-sm font-medium text-gray-700 mb-2 block">Max Price</label>
-          <Select value={priceRange.toString()} onValueChange={(value) => setPriceRange(Number(value))}>
-            <SelectTrigger className="bg-white border-gray-200">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="10">Under $10</SelectItem>
-              <SelectItem value="15">Under $15</SelectItem>
-              <SelectItem value="20">Under $20</SelectItem>
-              <SelectItem value="0">Any</SelectItem>
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div>
-          <label className="text-sm font-medium text-gray-700 mb-2 block">Sort By</label>
-          <Select value={sortBy} onValueChange={setSortBy}>
-            <SelectTrigger className="bg-white border-gray-200">
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              {sortOptions.map(option => (
-                <SelectItem key={option.value} value={option.value}>
-                  {option.label}
-                </SelectItem>
-              ))}
-            </SelectContent>
-          </Select>
-        </div>
-
-        <div className="flex items-end">
+      {/* Filters: one button that opens a sheet on mobile, inline on desktop */}
+      <Sheet>
+        <SheetTrigger asChild>
+          <Button variant="outline" className="md:hidden w-full min-h-[44px] border-gray-200 text-gray-700">
+            <Filter className="w-4 h-4 mr-2" />
+            Filters
+          </Button>
+        </SheetTrigger>
+        <SheetContent side="bottom" className="space-y-4 rounded-t-2xl">
+          <SheetHeader>
+            <SheetTitle>Filters</SheetTitle>
+          </SheetHeader>
+          {filterFields}
           {hasActiveFilters && (
+            <Button variant="outline" onClick={clearFilters} className="w-full min-h-[44px]">
+              <X className="w-4 h-4 mr-2" />
+              Clear Filters
+            </Button>
+          )}
+          <SheetClose asChild>
+            <Button className="w-full min-h-[44px] bg-green-600 hover:bg-green-700 text-white">Show meals</Button>
+          </SheetClose>
+        </SheetContent>
+      </Sheet>
+
+      <div className="hidden md:grid grid-cols-4 gap-4 p-4 bg-gray-50 rounded-xl">
+        {filterFields}
+        <div className="flex items-end">
+          {hasActiveFilters ? (
             <Button
               variant="outline"
               onClick={clearFilters}
@@ -150,8 +168,7 @@ export default function MealFilters({
               <X className="w-4 h-4 mr-2" />
               Clear Filters
             </Button>
-          )}
-          {!hasActiveFilters && (
+          ) : (
             <div className="w-full flex items-center justify-center text-sm text-gray-500 py-2">
               <Filter className="w-4 h-4 mr-2" />
               Use filters to narrow results

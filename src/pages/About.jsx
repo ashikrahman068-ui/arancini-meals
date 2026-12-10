@@ -16,9 +16,9 @@ export default function About() {
         </p>
 
         <p>
-          Our menu features a rotating selection of nutritionist-approved meals spanning a wide range
+          Our menu features a rotating selection of meals spanning a wide range
           of cuisines — from hearty Italian-inspired dishes to vibrant Asian bowls and protein-packed
-          Mediterranean plates. Every meal is crafted from fresh, locally sourced ingredients and
+          Mediterranean plates. Every meal is crafted from fresh ingredients and
           prepared in our commercial kitchen without compromising on flavour or nutritional value.
         </p>
 

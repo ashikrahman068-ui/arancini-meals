@@ -1,4 +1,3 @@
-
 import React from "react";
 import { Link, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
@@ -6,6 +5,9 @@ import { base44 } from "@/api/base44Client";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import HomeReviews from "@/components/home/HomeReviews";
+import useHashScroll from "@/hooks/use-hash-scroll";
+import { GOAL_PLANS, fromPricePerMeal } from "@/lib/plans";
 import {
   ChefHat,
   Clock,
@@ -26,6 +28,7 @@ import {
 export default function Home() {
   const navigate = useNavigate();
   const [referralCode, setReferralCode] = React.useState('');
+  useHashScroll();
 
   React.useEffect(() => {
     // Check for referral code in URL
@@ -108,6 +111,26 @@ export default function Home() {
                 </p>
               </div>
               
+              <div className="space-y-4">
+                <p className="text-2xl font-bold text-gray-900">From ${fromPricePerMeal().toFixed(2)} per meal</p>
+                <div className="flex flex-wrap gap-2">
+                  <Badge className="bg-green-100 text-green-800 hover:bg-green-100 text-sm">
+                    <Truck className="w-3 h-3 mr-1" />
+                    Delivering across Sydney's Inner West
+                  </Badge>
+                  <Badge className="bg-emerald-100 text-emerald-800 hover:bg-emerald-100 text-sm">Halal options</Badge>
+                </div>
+                <div className="flex flex-wrap gap-3">
+                  {GOAL_PLANS.map((plan) => (
+                    <Link key={plan.id} to={`${createPageUrl("Subscriptions")}#${plan.id}`}>
+                      <Button variant="outline" className="border-green-600 text-green-700 hover:bg-green-50 min-h-[44px] rounded-xl font-semibold">
+                        {plan.name}
+                      </Button>
+                    </Link>
+                  ))}
+                </div>
+              </div>
+
               <div className="flex flex-col sm:flex-row gap-4">
                 <Link to={createPageUrl("Meals")}>
                   <Button size="lg" className="w-full sm:w-auto bg-green-600 hover:bg-green-700 text-white px-8 py-3 rounded-xl font-semibold shadow-lg hover:shadow-xl transition-all duration-200">
@@ -238,11 +261,6 @@ export default function Home() {
             {valueProps.map((item, index) =>
             <Card key={index} className="border-0 shadow-lg hover:shadow-xl transition-all duration-300">
                 <CardContent className="p-8">
-                  <div className="flex mb-4">
-                    {[1, 2, 3, 4, 5].map((i) =>
-                  <Star key={i} className="w-5 h-5 fill-yellow-400 text-yellow-400" />
-                  )}
-                  </div>
                   <p className="text-gray-600 leading-relaxed">
                     {item.text}
                   </p>
@@ -253,7 +271,10 @@ export default function Home() {
         </div>
       </section>
 
-      {/* TikTok Feed Section */}
+      {/* Customer reviews: only shown once there are real ones */}
+      <HomeReviews />
+
+      {/* Social Section */}
       <section className="py-20 bg-white">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
           <div className="text-center mb-16">
@@ -267,12 +288,12 @@ export default function Home() {
           
           <div className="text-center">
             <a
-              href="https://www.tiktok.com/@arancini_meals"
+              href="https://www.instagram.com/arancini_meals"
               target="_blank"
               rel="noopener noreferrer"
               className="inline-flex items-center gap-2 text-green-600 hover:text-green-700 font-semibold text-lg"
             >
-              Follow us on TikTok
+              Follow us on Instagram
               <ArrowRight className="w-5 h-5" />
             </a>
           </div>

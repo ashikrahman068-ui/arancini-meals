@@ -53,7 +53,9 @@ export default function TermsOfService() {
           losing your account or subscription discount; you can resume whenever you're ready.
           Cancelling ends your subscription — you're welcome to resubscribe later, though any
           subscriber-only discount would need to be reapplied. We don't provide refunds for meals that
-          have already been prepared or dispatched.
+          have already been prepared or dispatched if you change your mind. This doesn't affect your
+          rights under the Australian Consumer Law, including refunds or replacements for meals that
+          are faulty, unsafe or not as described.
         </p>
 
         <h2 className="text-2xl font-semibold text-gray-900 mt-8 mb-4">6. Delivery and pickup</h2>
@@ -70,7 +72,7 @@ export default function TermsOfService() {
         <h2 className="text-2xl font-semibold text-gray-900 mt-8 mb-4">7. Food safety and allergens</h2>
         <p>
           Our meals are prepared in a commercial kitchen that also handles common allergens (including
-          gluten, dairy, egg, soy, tree nuts, and seafood). Nutritional information is provided as a
+          gluten, wheat, milk, egg, peanut, tree nuts, sesame, soy, fish, crustacean, mollusc and lupin). Nutritional information is provided as a
           guide. If you have a food allergy, intolerance, or medical dietary requirement, please check
           each meal's ingredients and dietary tags, and consult a health professional if you're
           unsure — the meal planner's suggestions are not a substitute for medical advice.

@@ -25,6 +25,8 @@ import ChatTrigger from "./components/agents/ChatTrigger";
 import ChatWidget from "./components/agents/ChatWidget";
 import { CartProvider, useCart } from "./components/cart/CartContext";
 import BottomNav from "./components/navigation/BottomNav";
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from "@/components/ui/dropdown-menu";
+import { applyRouteMeta } from "@/lib/seo";
 
 function LayoutContent({ children, currentPageName }) {
   const location = useLocation();
@@ -38,6 +40,7 @@ function LayoutContent({ children, currentPageName }) {
 
   React.useEffect(() => {
     checkAuthentication();
+    applyRouteMeta(location.pathname);
   }, [location.pathname]);
 
   React.useEffect(() => {
@@ -93,60 +96,36 @@ function LayoutContent({ children, currentPageName }) {
     }
   };
 
-  const navigationItems = [
-    { name: "Home", url: createPageUrl("Home"), icon: Home },
-    { name: "Meals", url: createPageUrl("Meals"), icon: UtensilsCrossed },
-    { name: "Subscriptions", url: createPageUrl("Subscriptions"), icon: Calendar },
-    { name: "Meal Planner", url: createPageUrl("MealPlanner"), icon: Calendar },
-    { name: "Blog", url: createPageUrl("Blog"), icon: Receipt }, // Added Blog item
-    { name: "Deliveries", url: createPageUrl("Deliveries"), icon: Truck },
-    { name: "Cart", url: createPageUrl("Cart"), icon: ShoppingCart },
-    { name: "Account", url: createPageUrl("Account"), icon: User },
-    { name: "Orders", url: createPageUrl("Orders"), icon: Receipt }
-  ];
+  const navigationItems = isAuthenticated
+    ? [
+        { name: "Meals", url: createPageUrl("Meals"), icon: UtensilsCrossed },
+        { name: "My Plan", url: createPageUrl("ManageSubscription"), icon: Calendar },
+        { name: "Orders", url: createPageUrl("Orders"), icon: Receipt },
+        { name: "Account", url: createPageUrl("Account"), icon: User }
+      ]
+    : [
+        { name: "Meals", url: createPageUrl("Meals"), icon: UtensilsCrossed },
+        { name: "Plans", url: createPageUrl("Subscriptions"), icon: Calendar },
+        { name: "How it works", url: "/#how-it-works", icon: Home },
+        { name: "Delivery areas", url: createPageUrl("DeliveryAreas"), icon: Truck }
+      ];
 
-  // Add Manage Blog for admins
-  if (userRole === 'admin') {
-    navigationItems.push({
-      name: "Manage Meals",
-      url: "/ManageMeals",
-      icon: UtensilsCrossed
-    });
-    navigationItems.push({
-      name: "Manage Blog",
-      url: createPageUrl("ManageBlog"),
-      icon: Receipt
-    });
-    navigationItems.push({
-      name: "Admin Data",
-      url: createPageUrl("AdminData"),
-      icon: Receipt
-    });
-    navigationItems.push({
-      name: "Meal Popularity",
-      url: createPageUrl("MealPopularity"),
-      icon: Receipt
-    });
-  }
+  const adminItems = userRole === 'admin'
+    ? [
+        { name: "Manage Meals", url: "/ManageMeals", icon: UtensilsCrossed },
+        { name: "Manage Blog", url: createPageUrl("ManageBlog"), icon: Receipt },
+        { name: "Admin Data", url: createPageUrl("AdminData"), icon: Receipt },
+        { name: "Meal Popularity", url: createPageUrl("MealPopularity"), icon: Receipt }
+      ]
+    : [];
 
-  // Guests don't see account-only pages; they get a Log in button instead
-  const visibleNavItems = isAuthenticated
-    ? navigationItems
-    : navigationItems.filter((item) => item.name !== 'Deliveries' && item.name !== 'Orders');
+  const cartUrl = createPageUrl("Cart");
 
   const isActiveRoute = (url) => location.pathname === url;
 
   // Don't show layout for Welcome page
   if (currentPageName === 'Welcome') {
     return <>{children}</>;
-  }
-
-  if (checkingAuth) {
-    return (
-      <div className="min-h-screen bg-gradient-to-b from-[color-mix(in_srgb,hsl(var(--theme-background-background-1))_100%,transparent)] to-[color-mix(in_srgb,hsl(var(--theme-background-background-2))_100%,transparent)] flex items-center justify-center">
-        <div className="animate-spin w-8 h-8 border-4 border-[hsl(var(--theme-primary-border-1))] border-t-transparent rounded-full"></div>
-      </div>
-    );
   }
 
   const isRootPage = location.pathname === createPageUrl('Home') || location.pathname === '/';
@@ -174,35 +153,43 @@ function LayoutContent({ children, currentPageName }) {
                 </Button>
               )}
               <Link to={createPageUrl("Home")} className="flex items-center space-x-3 group">
-                <img src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/74c11fd48_IMG_5236.png" alt="Arancini Meals Logo" className="h-24" />
+                <img src="https://qtrypzzcjebvfcihiynt.supabase.co/storage/v1/object/public/base44-prod/public/74c11fd48_IMG_5236.png" alt="Arancini Meals Logo" className="h-12 w-auto" />
               </Link>
             </div>
 
             {/* Desktop Navigation */}
-            <nav className="hidden lg:flex items-center space-x-1">
-              {visibleNavItems.map((item) => (
+            <nav className="hidden lg:flex items-center space-x-1" aria-label="Main">
+              {navigationItems.map((item) => (
                 <Link
                   key={item.name}
                   to={item.url}
-                  className={`flex items-center px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                  className={`flex items-center px-3 py-2 rounded-lg text-sm font-medium whitespace-nowrap transition-all duration-200 ${
                     isActiveRoute(item.url)
                       ? 'bg-green-100 text-green-700 shadow-sm'
                       : 'text-gray-600 hover:text-green-600 hover:bg-green-50'
                   }`}
                 >
-                  <item.icon className="w-4 h-4 mr-2" />
                   {item.name}
-                  {item.name === 'Cart' && (
-                    <Badge variant="secondary" className="ml-2 bg-[hsl(var(--theme-secondary-background-2))] text-[hsl(var(--theme-secondary-foreground-text-1))]">
-                      {getTotalItems()}
-                    </Badge>
-                  )}
                 </Link>
               ))}
+              {adminItems.length > 0 && (
+                <DropdownMenu>
+                  <DropdownMenuTrigger className="px-3 py-2 rounded-lg text-sm font-medium text-gray-600 hover:text-green-600 hover:bg-green-50">
+                    Admin
+                  </DropdownMenuTrigger>
+                  <DropdownMenuContent align="end">
+                    {adminItems.map((item) => (
+                      <DropdownMenuItem key={item.name} asChild>
+                        <Link to={item.url}>{item.name}</Link>
+                      </DropdownMenuItem>
+                    ))}
+                  </DropdownMenuContent>
+                </DropdownMenu>
+              )}
             </nav>
 
             <div className="flex items-center gap-2">
-            {!isAuthenticated && (
+            {!checkingAuth && !isAuthenticated && (
               <Button
                 className="bg-green-600 hover:bg-green-700 text-white min-h-[44px]"
                 onClick={() => base44.auth.redirectToLogin(window.location.href)}
@@ -212,6 +199,20 @@ function LayoutContent({ children, currentPageName }) {
                 Log in
               </Button>
             )}
+            <Link
+              to={cartUrl}
+              className={`hidden lg:flex items-center px-3 py-2 rounded-lg text-sm font-medium transition-all duration-200 ${
+                isActiveRoute(cartUrl)
+                  ? 'bg-green-100 text-green-700 shadow-sm'
+                  : 'text-gray-600 hover:text-green-600 hover:bg-green-50'
+              }`}
+            >
+              <ShoppingCart className="w-4 h-4 mr-2" />
+              Cart
+              <Badge variant="secondary" className="ml-2 bg-[hsl(var(--theme-secondary-background-2))] text-[hsl(var(--theme-secondary-foreground-text-1))]">
+                {getTotalItems()}
+              </Badge>
+            </Link>
             {/* Mobile menu button */}
             <Button
               variant="ghost"
@@ -230,7 +231,7 @@ function LayoutContent({ children, currentPageName }) {
         {isMobileMenuOpen && (
           <div className="lg:hidden bg-[hsl(var(--theme-background-background-2))] border-t border-[hsl(var(--theme-secondary-border-1))]">
             <div className="px-4 py-3 space-y-1">
-              {visibleNavItems.map((item) => (
+              {[...navigationItems, ...adminItems].map((item) => (
                 <Link
                   key={item.name}
                   to={item.url}
@@ -289,17 +290,6 @@ function LayoutContent({ children, currentPageName }) {
               <div className="p-4 bg-[hsl(var(--theme-card-background-1))] rounded-lg border border-[hsl(var(--theme-muted-border-1))]">
                 <h4 className="font-semibold text-[hsl(var(--theme-background-text-1))] mb-3 text-sm">Follow Us</h4>
                 <div className="flex gap-3">
-                  <a
-                    href="https://www.facebook.com/arancini_meals"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 flex flex-col items-center p-3 bg-[hsl(var(--theme-foreground-background-1))] rounded-lg hover:bg-[hsl(var(--theme-muted-background-1))] transition-colors group"
-                  >
-                    <div className="w-8 h-8 bg-[hsl(var(--theme-primary-background-2))] rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform mb-2">
-                      <Facebook className="w-4 h-4 text-[hsl(var(--theme-background-text-1))]" />
-                    </div>
-                    <div className="text-xs text-[hsl(var(--theme-muted-foreground-text-1))]">Facebook</div>
-                  </a>
 
                   <a
                     href="https://www.instagram.com/arancini_meals"
@@ -313,17 +303,6 @@ function LayoutContent({ children, currentPageName }) {
                     <div className="text-xs text-[hsl(var(--theme-muted-foreground-text-1))]">Instagram</div>
                   </a>
 
-                  <a
-                    href="https://www.tiktok.com/@arancini_meals"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="flex-1 flex flex-col items-center p-3 bg-[hsl(var(--theme-foreground-background-1))] rounded-lg hover:bg-[hsl(var(--theme-muted-background-1))] transition-colors group"
-                  >
-                    <div className="w-8 h-8 bg-[hsl(var(--theme-foreground-background-2))] rounded-lg flex items-center justify-center group-hover:scale-110 transition-transform mb-2">
-                      <Music className="w-4 h-4 text-[hsl(var(--theme-background-text-1))]" />
-                    </div>
-                    <div className="text-xs text-[hsl(var(--theme-muted-foreground-text-1))]">TikTok</div>
-                  </a>
                 </div>
               </div>
             </div>
@@ -335,6 +314,8 @@ function LayoutContent({ children, currentPageName }) {
                 <li><Link to={createPageUrl("Contact")} className="hover:text-[hsl(var(--theme-background-text-1))] transition-colors">Contact Us</Link></li>
                 <li><Link to={`${createPageUrl("Home")}#how-it-works`} className="hover:text-[hsl(var(--theme-background-text-1))] transition-colors">How It Works</Link></li>
                 <li><Link to={createPageUrl("DeliveryAreas")} className="hover:text-[hsl(var(--theme-background-text-1))] transition-colors">Delivery Areas</Link></li>
+                <li><Link to={createPageUrl("MealPlanner")} className="hover:text-[hsl(var(--theme-background-text-1))] transition-colors">Meal Planner</Link></li>
+                <li><Link to={createPageUrl("Blog")} className="hover:text-[hsl(var(--theme-background-text-1))] transition-colors">Blog</Link></li>
               </ul>
             </div>
 

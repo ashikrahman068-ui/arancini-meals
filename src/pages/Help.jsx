@@ -30,7 +30,7 @@ const FAQS = [
   },
   {
     q: "How do referrals work?",
-    a: "Share your referral link or code with a friend — when they subscribe, you'll both get a discount. Check the Account page for your personal referral code."
+    a: "Share your referral link or code with a friend — when they subscribe, they get $10 off their first subscription and you earn a $20 credit. Check the Account page for your personal referral code."
   },
   {
     q: "How do I get in touch if I need help?",

@@ -5,6 +5,7 @@ import { Input } from "@/components/ui/input";
 import { Textarea } from "@/components/ui/textarea";
 import { toast } from "sonner";
 import { base44 } from "@/api/base44Client";
+import { CONTACT_PHONE } from "@/lib/delivery";
 
 export default function Contact() {
   const [form, setForm] = useState({ name: "", email: "", message: "" });
@@ -102,20 +103,23 @@ export default function Contact() {
             </div>
             <div>
               <p className="font-semibold text-gray-900">Social Media</p>
-              <div className="flex gap-3 mt-2">
-                <a href="https://www.facebook.com/arancini_meals" target="_blank" rel="noopener noreferrer"
-                  className="w-9 h-9 bg-blue-600 rounded-lg flex items-center justify-center hover:opacity-80 transition-opacity">
-                  <Facebook className="w-4 h-4 text-white" />
-                </a>
-                <a href="https://www.instagram.com/arancini_meals" target="_blank" rel="noopener noreferrer"
-                  className="w-9 h-9 bg-gradient-to-br from-purple-600 via-pink-600 to-orange-500 rounded-lg flex items-center justify-center hover:opacity-80 transition-opacity">
-                  <Instagram className="w-4 h-4 text-white" />
-                </a>
-                <a href="https://www.tiktok.com/@arancini_meals" target="_blank" rel="noopener noreferrer"
-                  className="w-9 h-9 bg-black rounded-lg flex items-center justify-center hover:opacity-80 transition-opacity">
-                  <Music className="w-4 h-4 text-white" />
-                </a>
-              </div>
+              <a
+                href="https://www.instagram.com/arancini_meals"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-2 min-h-[44px] text-green-700 hover:underline"
+              >
+                <Instagram className="w-5 h-5" />
+                Instagram: @arancini_meals
+              </a>
+              {CONTACT_PHONE && (
+                <p className="text-gray-700">
+                  Phone / WhatsApp:{" "}
+                  <a href={`tel:${CONTACT_PHONE.replace(/\s/g, "")}`} className="text-green-700 hover:underline">
+                    {CONTACT_PHONE}
+                  </a>
+                </p>
+              )}
             </div>
           </div>
         </div>

@@ -54,6 +54,9 @@ export default function Blog() {
   });
 
   const featuredPost = posts.find(p => p.is_featured);
+  const showFeatured = Boolean(featuredPost) && selectedCategory === 'all' && !searchTerm;
+  // The featured post is shown on its own above the list, so it isn't repeated below
+  const listPosts = showFeatured ? filteredPosts.filter(p => p.id !== featuredPost.id) : filteredPosts;
   const categories = ['all', 'nutrition', 'recipes', 'health', 'lifestyle', 'news'];
 
   const getCategoryColor = (category) => {
@@ -165,10 +168,6 @@ export default function Blog() {
                           <Clock className="w-4 h-4" />
                           {featuredPost.reading_time || 5} min read
                         </div>
-                        <div className="flex items-center gap-1">
-                          <Eye className="w-4 h-4" />
-                          {featuredPost.views_count || 0} views
-                        </div>
                       </div>
                     </CardContent>
                   </div>
@@ -177,7 +176,7 @@ export default function Blog() {
             )}
 
             {/* Blog Posts Grid */}
-            {filteredPosts.length === 0 ? (
+            {listPosts.length === 0 && showFeatured ? null : listPosts.length === 0 ? (
               <div className="text-center py-16">
                 <BookOpen className="w-16 h-16 text-gray-300 mx-auto mb-4" />
                 <h3 className="text-xl font-semibold text-gray-900 mb-2">No posts found</h3>
@@ -185,7 +184,7 @@ export default function Blog() {
               </div>
             ) : (
               <div className="grid md:grid-cols-2 lg:grid-cols-3 gap-8">
-                {filteredPosts.map(post => (
+                {listPosts.map(post => (
                   <Link key={post.id} to={createPageUrl(`BlogPost?slug=${post.slug}`)}>
                     <Card className="overflow-hidden hover:shadow-xl transition-all duration-300 group h-full flex flex-col">
                       <div className="relative h-48 overflow-hidden">
