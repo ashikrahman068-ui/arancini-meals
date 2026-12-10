@@ -71,6 +71,19 @@
       "type": "number",
       "description": "Total order amount"
     },
+    "fulfilment_method": {
+      "type": "string",
+      "enum": [
+        "delivery",
+        "pickup"
+      ],
+      "enumColors": [
+        "blue",
+        "green"
+      ],
+      "default": "delivery",
+      "description": "Delivered to the customer, or picked up free from the Marrickville kitchen"
+    },
     "delivery_address": {
       "type": "object",
       "properties": {
@@ -94,7 +107,7 @@
     "delivery_date": {
       "type": "string",
       "format": "date",
-      "description": "Requested delivery date"
+      "description": "Requested delivery or pickup date"
     },
     "delivery_time_slot": {
       "type": "string",

@@ -73,7 +73,7 @@ export default function ChatWidget({ isOpen, onClose, agentName = "order_assista
 
   return (
     <div className={cn(
-      "fixed bottom-20 right-5 w-80 h-[28rem] bg-white rounded-xl shadow-2xl border border-gray-200 transition-all duration-300 origin-bottom-right",
+      "fixed bottom-36 left-4 right-4 lg:bottom-20 lg:left-auto lg:right-5 lg:w-80 h-[28rem] bg-white rounded-xl shadow-2xl border border-gray-200 transition-all duration-300 origin-bottom-right",
       isOpen ? "scale-100 opacity-100" : "scale-95 opacity-0 pointer-events-none"
     )}>
       <div className="flex flex-col h-full">

@@ -56,7 +56,9 @@ async function buildOrderLineItems(base44, user, orderId) {
     }
 
     subtotal = roundMoney(subtotal);
-    const deliveryFee = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : ORDER_DELIVERY_FEE;
+    // Pickup from the Marrickville kitchen is always free.
+    const isPickup = order.fulfilment_method === 'pickup';
+    const deliveryFee = isPickup || subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : ORDER_DELIVERY_FEE;
     // Meal prices already include GST, so no tax is added on top.
     if (deliveryFee > 0) lineItems.push(lineItem('Delivery Fee', 'Standard delivery', deliveryFee));
 

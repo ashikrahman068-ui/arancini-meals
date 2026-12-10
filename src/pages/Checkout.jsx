@@ -20,11 +20,12 @@ import {
   CreditCard,
   Loader2,
   ArrowLeft,
-  Lock
+  Lock,
+  Truck
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
-import { getDeliveryFee, FREE_DELIVERY_THRESHOLD } from '@/lib/pricing';
+import { getDeliveryFee, FREE_DELIVERY_THRESHOLD, PICKUP_ADDRESS } from '@/lib/pricing';
 
 export default function Checkout() {
   const navigate = useNavigate();
@@ -43,9 +44,10 @@ export default function Checkout() {
 
   const [deliveryDate, setDeliveryDate] = useState(null);
   const [deliveryTimeSlot, setDeliveryTimeSlot] = useState('morning');
+  const [method, setMethod] = useState('delivery');
 
   const subtotal = getSubtotal();
-  const deliveryFee = getDeliveryFee(subtotal);
+  const deliveryFee = getDeliveryFee(subtotal, method);
   const total = subtotal + deliveryFee; // prices already include GST
 
   useEffect(() => {
@@ -69,7 +71,7 @@ export default function Checkout() {
   };
 
   const validateForm = () => {
-    if (!deliveryAddress.street || !deliveryAddress.city || !deliveryAddress.state || !deliveryAddress.zip) {
+    if (method === 'delivery' && (!deliveryAddress.street || !deliveryAddress.city || !deliveryAddress.state || !deliveryAddress.zip)) {
       toast.error('Please fill in all delivery address fields');
       return false;
     }
@@ -102,7 +104,10 @@ export default function Checkout() {
         delivery_fee: deliveryFee,
         tax: 0,
         total,
-        delivery_address: deliveryAddress,
+        fulfilment_method: method,
+        delivery_address: method === 'pickup'
+          ? { ...PICKUP_ADDRESS, special_instructions: 'Pickup from our Marrickville kitchen' }
+          : deliveryAddress,
         delivery_date: format(deliveryDate, 'yyyy-MM-dd'),
         delivery_time_slot: deliveryTimeSlot,
         order_number: `ORD-${Date.now()}`
@@ -171,7 +176,38 @@ export default function Checkout() {
         <div className="grid lg:grid-cols-3 gap-8">
           {/* Main Form */}
           <div className="lg:col-span-2 space-y-6">
+            {/* Delivery or Pickup */}
+            <Card>
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2">
+                  <Truck className="w-5 h-5" />
+                  Delivery or Pickup
+                </CardTitle>
+              </CardHeader>
+              <CardContent>
+                <RadioGroup value={method} onValueChange={setMethod}>
+                  <div className="flex items-center space-x-2 border rounded-lg p-3">
+                    <RadioGroupItem value="delivery" id="method-delivery" />
+                    <Label htmlFor="method-delivery" className="flex-1 cursor-pointer">
+                      Delivery to my address
+                    </Label>
+                  </div>
+                  <div className="flex items-center space-x-2 border rounded-lg p-3">
+                    <RadioGroupItem value="pickup" id="method-pickup" />
+                    <Label htmlFor="method-pickup" className="flex-1 cursor-pointer">
+                      Pickup from 377 Enmore Road, Marrickville{' '}
+                      <span className="text-green-600 font-semibold">(Free)</span>
+                      <span className="block text-sm font-normal text-gray-500 mt-1">
+                        Collect on the day you choose below.
+                      </span>
+                    </Label>
+                  </div>
+                </RadioGroup>
+              </CardContent>
+            </Card>
+
             {/* Delivery Address */}
+            {method === 'delivery' && (
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
@@ -231,17 +267,19 @@ export default function Checkout() {
               </CardContent>
             </Card>
 
+            )}
+
             {/* Delivery Date & Time */}
             <Card>
               <CardHeader>
                 <CardTitle className="flex items-center gap-2">
                   <CalendarIcon className="w-5 h-5" />
-                  Delivery Date & Time
+                  {method === 'pickup' ? 'Pickup' : 'Delivery'} Date & Time
                 </CardTitle>
               </CardHeader>
               <CardContent className="space-y-4">
                 <div>
-                  <Label>Select Delivery Date</Label>
+                  <Label>{method === 'pickup' ? 'Select Pickup Date' : 'Select Delivery Date'}</Label>
                   <Popover>
                     <PopoverTrigger asChild>
                       <Button variant="outline" className="w-full justify-start text-left font-normal">
@@ -321,7 +359,7 @@ export default function Checkout() {
                     <span className="font-semibold">${subtotal.toFixed(2)}</span>
                   </div>
                   <div className="flex justify-between">
-                    <span className="text-gray-600">Delivery Fee</span>
+                    <span className="text-gray-600">{method === 'pickup' ? 'Pickup' : 'Delivery Fee'}</span>
                     <span className="font-semibold">
                       {deliveryFee === 0 ? (
                         <Badge variant="secondary" className="bg-green-100 text-green-700">FREE</Badge>

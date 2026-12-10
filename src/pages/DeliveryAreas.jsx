@@ -1,12 +1,18 @@
 import React from "react";
 import { Link } from "react-router-dom";
 import { createPageUrl } from "@/utils";
-import { MapPin, Truck } from "lucide-react";
+import SuburbChecker from "@/components/delivery/SuburbChecker";
+import { SUBURBS, DELIVERY_DAYS, DELIVERY_WINDOWS, ORDER_CUTOFF } from "@/lib/delivery";
+import { DELIVERY_FEE, FREE_DELIVERY_THRESHOLD } from "@/lib/pricing";
+import { PLAN_DELIVERY_FEE } from "@/lib/plans";
 
-const SUBURBS = [
-  "Marrickville", "Enmore", "Newtown", "Stanmore", "Petersham", "Lewisham",
-  "Dulwich Hill", "Summer Hill", "Leichhardt", "Annandale", "Erskineville",
-  "Alexandria", "St Peters", "Sydenham", "Tempe", "Camperdown", "Ashfield",
+const DETAILS = [
+  { label: "Delivery days", value: DELIVERY_DAYS || "To be confirmed" },
+  { label: "Delivery time windows", value: DELIVERY_WINDOWS.join(" · ") },
+  { label: "Delivery fee", value: `$${DELIVERY_FEE.toFixed(2)} per order, or $${PLAN_DELIVERY_FEE} per delivery on a plan` },
+  { label: "Free delivery", value: `On orders of $${FREE_DELIVERY_THRESHOLD} or more` },
+  { label: "Pickup", value: "Free from 377 Enmore Road, Marrickville NSW 2204, on your scheduled delivery day" },
+  { label: "Weekly order cutoff", value: ORDER_CUTOFF },
 ];
 
 export default function DeliveryAreas() {
@@ -15,48 +21,37 @@ export default function DeliveryAreas() {
       <h1 className="text-4xl font-bold text-gray-900 mb-4">Delivery Areas</h1>
       <p className="text-lg text-gray-600 mb-10">
         We prepare every meal fresh from our kitchen at 377 Enmore Road, Marrickville, and deliver
-        across the Inner West. Pickup from our Marrickville kitchen is also available for every plan.
+        across Sydney's Inner West. Free pickup from our kitchen is also available.
       </p>
 
-      <div className="grid md:grid-cols-2 gap-8 mb-10">
-        <div className="p-6 bg-green-50 rounded-xl border border-green-100">
-          <div className="w-10 h-10 bg-green-600 rounded-lg flex items-center justify-center mb-4">
-            <Truck className="w-5 h-5 text-white" />
+      <SuburbChecker />
+
+      <h2 className="text-2xl font-semibold text-gray-900 mb-4">Delivery details</h2>
+      <dl className="grid sm:grid-cols-2 gap-4 mb-10">
+        {DETAILS.map((item) => (
+          <div key={item.label} className="p-5 bg-green-50 rounded-xl border border-green-100">
+            <dt className="text-sm font-semibold text-green-800 mb-1">{item.label}</dt>
+            <dd className="text-gray-800">{item.value}</dd>
           </div>
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Delivery</h2>
-          <p className="text-gray-600">
-            We currently deliver to the suburbs listed below. Enter your address at checkout to
-            confirm we cover your area and see delivery day options.
-          </p>
-        </div>
-        <div className="p-6 bg-orange-50 rounded-xl border border-orange-100">
-          <div className="w-10 h-10 bg-orange-500 rounded-lg flex items-center justify-center mb-4">
-            <MapPin className="w-5 h-5 text-white" />
-          </div>
-          <h2 className="text-xl font-semibold text-gray-900 mb-2">Pickup</h2>
-          <p className="text-gray-600">
-            Prefer to collect your meals yourself? Pickup is available from our kitchen at 377 Enmore
-            Road, Marrickville NSW 2204, on your scheduled delivery day.
-          </p>
-        </div>
-      </div>
+        ))}
+      </dl>
 
       <h2 className="text-2xl font-semibold text-gray-900 mb-4">Suburbs we currently serve</h2>
       <div className="flex flex-wrap gap-2 mb-10">
         {SUBURBS.map((suburb) => (
           <span
-            key={suburb}
+            key={suburb.name}
             className="px-4 py-2 bg-white border border-gray-200 rounded-full text-sm text-gray-700 shadow-sm"
           >
-            {suburb}
+            {suburb.name} {suburb.postcode}
           </span>
         ))}
       </div>
 
       <p className="text-sm text-gray-500 mb-10">
-        Don't see your suburb? We're expanding our delivery zone regularly —{" "}
+        Don't see your suburb? We're expanding our delivery zone regularly.{" "}
         <Link to={createPageUrl("Contact")} className="text-green-600 hover:underline">
-          get in touch
+          Get in touch
         </Link>{" "}
         and we'll let you know when we reach you.
       </p>

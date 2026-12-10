@@ -16,7 +16,9 @@ import PullToRefresh from "../components/common/PullToRefresh";
 import PageTransition from "../components/common/PageTransition";
 
 import MealCard from "../components/meals/MealCard";
-import { matchesDietary } from "@/lib/meal-utils";
+import { matchesDietary, mealSlug } from "@/lib/meal-utils";
+import { useParams, useNavigate } from "react-router-dom";
+import { setPageMeta } from "@/lib/seo";
 import MealFilters from "../components/meals/MealFilters";
 import MealDetailsModal from "../components/meals/MealDetailsModal";
 import RecommendedMeals from "../components/meals/RecommendedMeals";
@@ -26,8 +28,20 @@ export default function Meals() {
   const [reviews, setReviews] = useState([]); // Added reviews state
   const [isLoading, setIsLoading] = useState(true);
   const [viewMode, setViewMode] = useState('grid');
-  const [selectedMeal, setSelectedMeal] = useState(null);
-  const [showMealDetails, setShowMealDetails] = useState(false);
+  // Each meal has its own URL (/meals/meal-name) that opens its details
+  const { slug } = useParams();
+  const navigate = useNavigate();
+  const selectedMeal = slug ? meals.find((meal) => mealSlug(meal) === slug) || null : null;
+  const showMealDetails = Boolean(selectedMeal);
+
+  useEffect(() => {
+    if (!selectedMeal) return;
+    setPageMeta({
+      title: `${selectedMeal.name} | Arancini Meals`,
+      description: selectedMeal.description,
+      image: selectedMeal.image_url
+    });
+  }, [selectedMeal?.id]);
   
   // Filter states
   const [searchTerm, setSearchTerm] = useState('');
@@ -151,21 +165,14 @@ export default function Meals() {
     addToCart(meal);
     
     // Close modal if it's open
-    if (showMealDetails) {
-      setShowMealDetails(false);
-      setSelectedMeal(null);
-    }
+    if (showMealDetails) navigate('/meals');
   };
 
   const handleViewDetails = (meal) => {
-    setSelectedMeal(meal);
-    setShowMealDetails(true);
+    navigate(`/meals/${mealSlug(meal)}`);
   };
 
-  const handleCloseMealDetails = () => {
-    setShowMealDetails(false);
-    setSelectedMeal(null);
-  };
+  const handleCloseMealDetails = () => navigate('/meals');
 
   return (
     <PageTransition>

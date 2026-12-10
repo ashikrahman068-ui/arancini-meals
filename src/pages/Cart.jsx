@@ -190,7 +190,9 @@ export default function Cart() {
                     </span>
                   </div>
 
-                  <p className="text-sm text-gray-500">Prices include GST</p>
+                  <p className="text-sm text-gray-500">
+                    Prices include GST. Free pickup from Marrickville is available at checkout.
+                  </p>
 
                   {deliveryFee > 0 && (
                     <div className="bg-orange-50 p-3 rounded-lg">

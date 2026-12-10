@@ -33,6 +33,9 @@ export const matchesDietary = (meal, value) =>
 export const allergenText = (meal) =>
   ALLERGENS.filter((a) => meal.allergens?.includes(a.value)).map((a) => a.label).join(', ');
 
+// "Grilled Chicken & Quinoa Bowl" becomes "grilled-chicken-quinoa-bowl" for the meal's own URL.
+export const mealSlug = (meal) => meal.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
 export const toKilojoules = (kcal) => Math.round((kcal || 0) * 4.184);
 
 export const macroCalories = (nutrition) =>

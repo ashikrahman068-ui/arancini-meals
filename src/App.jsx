@@ -13,6 +13,7 @@ import ErrorBoundary from '@/components/ErrorBoundary';
 import AuthGate from '@/components/AuthGate';
 import LoginRecovery from '@/components/LoginRecovery';
 import ManageMeals from '@/pages/ManageMeals';
+import Meals from '@/pages/Meals';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -31,15 +32,7 @@ const GATED_PAGES = new Set([
 const AuthenticatedApp = () => {
   const { isLoadingAuth, isLoadingPublicSettings, authError } = useAuth();
 
-  // Show loading spinner while checking app public settings or auth
-  if (isLoadingPublicSettings || isLoadingAuth) {
-    return (
-      <div className="fixed inset-0 flex items-center justify-center">
-        <div className="w-8 h-8 border-4 border-slate-200 border-t-slate-800 rounded-full animate-spin"></div>
-      </div>
-    );
-  }
-
+  // Public pages render straight away; pages that need sign-in wait inside AuthGate.
   // Only hard-block for unregistered users; auth_required no longer blocks the
   // whole app — browsing pages stay viewable and gated pages prompt sign-in.
   if (authError && authError.type === 'user_not_registered') {
@@ -68,6 +61,11 @@ const AuthenticatedApp = () => {
       <Route path="/ManageMeals" element={
         <LayoutWrapper currentPageName="ManageMeals">
           <AuthGate><ManageMeals /></AuthGate>
+        </LayoutWrapper>
+      } />
+      <Route path="/meals/:slug" element={
+        <LayoutWrapper currentPageName="Meals">
+          <Meals />
         </LayoutWrapper>
       } />
       <Route path="/login" element={<LoginRecovery />} />
