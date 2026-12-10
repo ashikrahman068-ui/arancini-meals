@@ -229,7 +229,12 @@ export default function Meals() {
         {/* AI-Powered Recommendations */}
         {!searchTerm && selectedCategory === 'all' && selectedDietary === 'all' && (
           <div className="mb-12">
-            <RecommendedMeals context="general" title="Recommended For You" />
+            <RecommendedMeals
+              context="general"
+              title="Recommended For You"
+              onAddToCart={handleAddToCart}
+              onViewDetails={handleViewDetails}
+            />
           </div>
         )}
 

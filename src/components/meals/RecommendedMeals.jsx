@@ -4,7 +4,7 @@ import MealCard from './MealCard';
 import { useAuth } from '@/lib/AuthContext';
 import { Sparkles, Loader2 } from 'lucide-react';
 
-export default function RecommendedMeals({ currentMealId, context = 'general', title }) {
+export default function RecommendedMeals({ currentMealId, context = 'general', title, onAddToCart, onViewDetails }) {
   const [recommendations, setRecommendations] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
@@ -61,7 +61,7 @@ export default function RecommendedMeals({ currentMealId, context = 'general', t
       
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {recommendations.map((meal) => (
-          <MealCard key={meal.id} meal={meal} />
+          <MealCard key={meal.id} meal={meal} onAddToCart={onAddToCart} onViewDetails={onViewDetails} />
         ))}
       </div>
     </div>
