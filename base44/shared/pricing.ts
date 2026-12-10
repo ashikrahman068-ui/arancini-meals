@@ -10,7 +10,6 @@ export const SUBSCRIPTION_PLANS = {
 export const REFERRAL_DISCOUNT = 10;
 export const ORDER_DELIVERY_FEE = 8.99;
 export const FREE_DELIVERY_THRESHOLD = 50;
-export const TAX_RATE = 0.1;
 
 export const toCents = (amount) => Math.round(amount * 100);
 export const roundMoney = (amount) => Math.round(amount * 100) / 100;

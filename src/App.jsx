@@ -12,6 +12,7 @@ import UserNotRegisteredError from '@/components/UserNotRegisteredError';
 import ErrorBoundary from '@/components/ErrorBoundary';
 import AuthGate from '@/components/AuthGate';
 import LoginRecovery from '@/components/LoginRecovery';
+import ManageMeals from '@/pages/ManageMeals';
 
 const { Pages, Layout, mainPage } = pagesConfig;
 const mainPageKey = mainPage ?? Object.keys(Pages)[0];
@@ -64,6 +65,11 @@ const AuthenticatedApp = () => {
           }
         />
       ))}
+      <Route path="/ManageMeals" element={
+        <LayoutWrapper currentPageName="ManageMeals">
+          <AuthGate><ManageMeals /></AuthGate>
+        </LayoutWrapper>
+      } />
       <Route path="/login" element={<LoginRecovery />} />
       <Route path="*" element={
         <LayoutWrapper currentPageName="NotFound">

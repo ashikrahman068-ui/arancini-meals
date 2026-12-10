@@ -11,6 +11,8 @@ import {
   Leaf,
   Zap
 } from "lucide-react";
+import MealImage from "./MealImage";
+import { getDisplayTags, allergenText, heatLabel } from "@/lib/meal-utils";
 
 export default function MealCard({ meal, onAddToCart, onViewDetails }) {
   const getDietaryBadgeColor = (tag) => {
@@ -32,14 +34,9 @@ export default function MealCard({ meal, onAddToCart, onViewDetails }) {
 
   const CuisineIcon = getCuisineIcon(meal.cuisine_type);
 
-  const formatPrepTime = (minutes) => {
-    if (minutes === undefined || minutes === null) return "N/A";
-    if (minutes < 2) {
-      const seconds = Math.round(minutes * 60);
-      return `${seconds} sec`;
-    }
-    return `${minutes} min`;
-  };
+  const displayTags = getDisplayTags(meal);
+  const allergens = allergenText(meal);
+  const heat = heatLabel(meal.reheat_time);
 
   // Calculate average rating
   const averageRating = meal.average_rating || 0;
@@ -48,8 +45,8 @@ export default function MealCard({ meal, onAddToCart, onViewDetails }) {
   return (
     <Card className="group hover:shadow-xl transition-all duration-300 overflow-hidden border-0 bg-white">
       <div className="relative overflow-hidden">
-        <img 
-          src={meal.image_url} 
+        <MealImage
+          src={meal.image_url}
           alt={meal.name}
           className="w-full h-48 object-cover group-hover:scale-105 transition-transform duration-300"
         />
@@ -69,13 +66,11 @@ export default function MealCard({ meal, onAddToCart, onViewDetails }) {
             </span>
           </div>
         </div>
-        {meal.prep_time && (
+        {heat && (
           <div className="absolute bottom-3 left-3 bg-blue-500/90 backdrop-blur-sm rounded-full px-3 py-1 shadow-md">
             <div className="flex items-center gap-1">
               <Clock className="w-3 h-3 text-white" />
-              <span className="text-xs font-semibold text-white">
-                {formatPrepTime(meal.prep_time)}
-              </span>
+              <span className="text-xs font-semibold text-white">{heat}</span>
             </div>
           </div>
         )}
@@ -111,9 +106,14 @@ export default function MealCard({ meal, onAddToCart, onViewDetails }) {
             </div>
           )}
           
-          {meal.dietary_tags && meal.dietary_tags.length > 0 && (
+          {(displayTags.length > 0 || meal.is_halal) && (
             <div className="flex flex-wrap gap-1 mb-2">
-              {meal.dietary_tags.slice(0, 2).map(tag => (
+              {meal.is_halal && (
+                <Badge variant="secondary" className="text-xs bg-emerald-100 text-emerald-700">
+                  Halal
+                </Badge>
+              )}
+              {displayTags.slice(0, 2).map(tag => (
                 <Badge 
                   key={tag} 
                   variant="secondary" 
@@ -123,13 +123,21 @@ export default function MealCard({ meal, onAddToCart, onViewDetails }) {
                   {tag.replace('-', ' ')}
                 </Badge>
               ))}
-              {meal.dietary_tags.length > 2 && (
+              {displayTags.length > 2 && (
                 <Badge variant="secondary" className="text-xs bg-gray-100 text-gray-700">
-                  +{meal.dietary_tags.length - 2}
+                  +{displayTags.length - 2}
                 </Badge>
               )}
             </div>
           )}
+
+          <p className="text-xs text-gray-700">
+            {allergens ? (
+              <><span className="font-semibold">Contains:</span> {allergens}</>
+            ) : (
+              'No declared allergens'
+            )}
+          </p>
         </div>
 
         {meal.nutrition && (
@@ -180,6 +188,7 @@ export default function MealCard({ meal, onAddToCart, onViewDetails }) {
             <Button 
               size="sm"
               onClick={() => onAddToCart(meal)}
+              aria-label={`Add ${meal.name} to cart`}
               className="bg-green-600 hover:bg-green-700 text-white"
             >
               <Plus className="w-4 h-4" />

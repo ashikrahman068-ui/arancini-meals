@@ -2,6 +2,7 @@ import React, { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { base44 } from '@/api/base44Client';
 import { createPageUrl } from '@/utils';
+import MealImage from '@/components/meals/MealImage';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -358,7 +359,7 @@ export default function SubscriptionCheckout() {
                           <Check className="w-4 h-4 text-white" />
                         </div>
                       )}
-                      <img src={meal.image_url} alt={meal.name} className="w-full h-32 object-cover rounded-t-lg" />
+                      <MealImage src={meal.image_url} alt={meal.name} className="w-full h-32 object-cover rounded-t-lg" />
                       <div className="p-3">
                         <h4 className="font-semibold text-sm line-clamp-1">{meal.name}</h4>
                         <p className="text-xs text-gray-500 line-clamp-2">{meal.description}</p>

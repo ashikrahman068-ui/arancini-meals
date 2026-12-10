@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
+import MealImage from '@/components/meals/MealImage';
 import { base44 } from '@/api/base44Client';
 import { createPageUrl } from '@/utils';
 import { Button } from '@/components/ui/button';
@@ -463,7 +464,7 @@ export default function ManageSubscription() {
                 <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                   {meals.map(meal => (
                     <div key={meal.id} className="border rounded-lg overflow-hidden hover:shadow-md transition-shadow">
-                      <img src={meal.image_url} alt={meal.name} className="w-full h-32 object-cover" />
+                      <MealImage src={meal.image_url} alt={meal.name} className="w-full h-32 object-cover" />
                       <div className="p-3">
                         <h4 className="font-semibold text-sm line-clamp-1">{meal.name}</h4>
                         <p className="text-xs text-gray-500 capitalize mt-1">{meal.category}</p>

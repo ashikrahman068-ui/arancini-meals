@@ -4,7 +4,6 @@ import {
     SUBSCRIPTION_PLANS,
     ORDER_DELIVERY_FEE,
     FREE_DELIVERY_THRESHOLD,
-    TAX_RATE,
     toCents,
     roundMoney,
     subscriptionTotal,
@@ -58,16 +57,15 @@ async function buildOrderLineItems(base44, user, orderId) {
 
     subtotal = roundMoney(subtotal);
     const deliveryFee = subtotal >= FREE_DELIVERY_THRESHOLD ? 0 : ORDER_DELIVERY_FEE;
-    const tax = roundMoney(subtotal * TAX_RATE);
+    // Meal prices already include GST, so no tax is added on top.
     if (deliveryFee > 0) lineItems.push(lineItem('Delivery Fee', 'Standard delivery', deliveryFee));
-    lineItems.push(lineItem('Tax', 'Sales tax', tax));
 
     await db.Order.update(order.id, {
         items: pricedItems,
         subtotal,
         delivery_fee: deliveryFee,
-        tax,
-        total: roundMoney(subtotal + deliveryFee + tax)
+        tax: 0,
+        total: roundMoney(subtotal + deliveryFee)
     });
 
     return { lineItems, metadata: { order_id: order.id } };

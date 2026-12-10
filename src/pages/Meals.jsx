@@ -16,6 +16,7 @@ import PullToRefresh from "../components/common/PullToRefresh";
 import PageTransition from "../components/common/PageTransition";
 
 import MealCard from "../components/meals/MealCard";
+import { matchesDietary } from "@/lib/meal-utils";
 import MealFilters from "../components/meals/MealFilters";
 import MealDetailsModal from "../components/meals/MealDetailsModal";
 import RecommendedMeals from "../components/meals/RecommendedMeals";
@@ -32,7 +33,7 @@ export default function Meals() {
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [selectedDietary, setSelectedDietary] = useState('all');
-  const [priceRange, setPriceRange] = useState(50);
+  const [priceRange, setPriceRange] = useState(0); // 0 = any price
   const [sortBy, setSortBy] = useState('popularity');
 
   const { addToCart, getTotalItems } = useCart();
@@ -91,14 +92,12 @@ export default function Meals() {
       }
 
       // Dietary filter
-      if (selectedDietary !== 'all') {
-        if (!meal.dietary_tags || !meal.dietary_tags.includes(selectedDietary)) {
-          return false;
-        }
+      if (selectedDietary !== 'all' && !matchesDietary(meal, selectedDietary)) {
+        return false;
       }
 
       // Price filter
-      if (meal.price > priceRange) {
+      if (priceRange > 0 && meal.price >= priceRange) {
         return false;
       }
 
@@ -135,7 +134,7 @@ export default function Meals() {
     let count = 0;
     if (selectedCategory !== 'all') count++;
     if (selectedDietary !== 'all') count++;
-    if (priceRange < 50) count++;
+    if (priceRange > 0) count++;
     if (searchTerm) count++;
     return count;
   }, [selectedCategory, selectedDietary, priceRange, searchTerm]);
@@ -144,7 +143,7 @@ export default function Meals() {
     setSearchTerm('');
     setSelectedCategory('all');
     setSelectedDietary('all');
-    setPriceRange(50);
+    setPriceRange(0);
     setSortBy('popularity');
   };
 

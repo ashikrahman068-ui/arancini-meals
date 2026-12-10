@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import MealImage from '@/components/meals/MealImage';
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogDescription } from "@/components/ui/dialog";
 import { ScrollArea } from "@/components/ui/scroll-area";
 import { Button } from "@/components/ui/button";
@@ -7,12 +8,14 @@ import { Flame, Star, Check } from "lucide-react";
 
 const AlternativeMealCard = ({ meal, onSelect }) => (
   <div className="flex items-center gap-4 p-3 border rounded-lg hover:bg-gray-50 transition-colors">
-    <img src={meal.image_url} alt={meal.name} className="w-16 h-16 object-cover rounded-md" />
+    <MealImage src={meal.image_url} alt={meal.name} className="w-16 h-16 object-cover rounded-md" />
     <div className="flex-1">
       <h4 className="font-semibold text-gray-900">{meal.name}</h4>
       <div className="flex items-center gap-3 text-xs text-gray-500 mt-1">
         <span className="flex items-center gap-1"><Flame className="w-3 h-3 text-orange-500" /> {meal.nutrition?.calories} cal</span>
-        <span className="flex items-center gap-1"><Star className="w-3 h-3 text-yellow-500" /> {meal.popularity_score}</span>
+        {meal.popularity_score > 0 && (
+          <span className="flex items-center gap-1"><Star className="w-3 h-3 text-yellow-500" /> {meal.popularity_score}</span>
+        )}
       </div>
     </div>
     <Button size="sm" onClick={() => onSelect(meal.id)}>

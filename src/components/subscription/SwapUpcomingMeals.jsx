@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { base44 } from '@/api/base44Client';
+import MealImage from '@/components/meals/MealImage';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { Badge } from '@/components/ui/badge';
@@ -124,10 +125,10 @@ export default function SwapUpcomingMeals({ subscription, onUpdate }) {
                     <Check className="w-4 h-4 text-white" />
                   </div>
                 )}
-                <img 
-                  src={meal.image_url} 
-                  alt={meal.name} 
-                  className="w-full h-32 object-cover rounded-t-lg" 
+                <MealImage
+                  src={meal.image_url}
+                  alt={meal.name}
+                  className="w-full h-32 object-cover rounded-t-lg"
                 />
                 <div className="p-3">
                   <h4 className="font-semibold text-sm line-clamp-1">{meal.name}</h4>

@@ -1,4 +1,5 @@
 import React from 'react';
+import MealImage from '@/components/meals/MealImage';
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -57,8 +58,8 @@ function DetailedMealCard({ meal, mealType, onSwap }) {
   return (
     <Card className="h-full overflow-hidden shadow-lg hover:shadow-xl transition-all duration-300">
       <div className="relative">
-        <img 
-          src={meal.image_url} 
+        <MealImage
+          src={meal.image_url}
           alt={meal.name}
           className="w-full h-48 object-cover"
         />

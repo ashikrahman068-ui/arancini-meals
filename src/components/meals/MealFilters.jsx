@@ -1,4 +1,3 @@
-
 import React from 'react';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -30,7 +29,8 @@ export default function MealFilters({
     { value: 'breakfast', label: 'Breakfast' },
     { value: 'lunch', label: 'Lunch' },
     { value: 'dinner', label: 'Dinner' },
-    { value: 'snack', label: 'Snacks' }
+    { value: 'snack', label: 'Snacks' },
+    { value: 'dessert', label: 'Dessert' }
   ];
 
   const dietaryOptions = [
@@ -41,7 +41,8 @@ export default function MealFilters({
     { value: 'keto', label: 'Keto' },
     { value: 'paleo', label: 'Paleo' },
     { value: 'high-protein', label: 'High Protein' },
-    { value: 'low-carb', label: 'Low Carb' }
+    { value: 'low-carb', label: 'Low Carb' },
+    { value: 'halal', label: 'Halal' }
   ];
 
   const sortOptions = [
@@ -115,11 +116,10 @@ export default function MealFilters({
               <SelectValue />
             </SelectTrigger>
             <SelectContent>
-              <SelectItem value="50">Under $50</SelectItem>
-              <SelectItem value="30">Under $30</SelectItem>
-              <SelectItem value="20">Under $20</SelectItem>
-              <SelectItem value="15">Under $15</SelectItem>
               <SelectItem value="10">Under $10</SelectItem>
+              <SelectItem value="15">Under $15</SelectItem>
+              <SelectItem value="20">Under $20</SelectItem>
+              <SelectItem value="0">Any</SelectItem>
             </SelectContent>
           </Select>
         </div>
@@ -182,12 +182,12 @@ export default function MealFilters({
               />
             </Badge>
           )}
-          {priceRange < 50 && (
+          {priceRange > 0 && (
             <Badge variant="secondary" className="bg-orange-100 text-orange-700">
               Under ${priceRange}
               <X 
                 className="w-3 h-3 ml-1 cursor-pointer" 
-                onClick={() => setPriceRange(50)}
+                onClick={() => setPriceRange(0)}
               />
             </Badge>
           )}

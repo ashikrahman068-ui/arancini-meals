@@ -18,6 +18,8 @@ import { Link, useNavigate } from "react-router-dom";
 import { createPageUrl } from "@/utils";
 import { base44 } from "@/api/base44Client";
 import { useAuth } from "@/lib/AuthContext";
+import { getDeliveryFee, FREE_DELIVERY_THRESHOLD } from "@/lib/pricing";
+import MealImage from "@/components/meals/MealImage";
 
 export default function Cart() {
   const { 
@@ -32,9 +34,8 @@ export default function Cart() {
   const { isAuthenticated } = useAuth();
 
   const subtotal = getTotalPrice();
-  const deliveryFee = subtotal > 50 ? 0 : 7.99;
-  const tax = subtotal * 0.08;
-  const total = subtotal + deliveryFee + tax;
+  const deliveryFee = getDeliveryFee(subtotal);
+  const total = subtotal + deliveryFee; // prices already include GST
 
   const handleProceedToCheckout = () => {
     // Guests sign in first, then land straight back in checkout with their cart
@@ -97,7 +98,7 @@ export default function Cart() {
               <Card key={item.id} className="shadow-md hover:shadow-lg transition-shadow">
                 <CardContent className="p-6">
                   <div className="flex gap-4">
-                    <img
+                    <MealImage
                       src={item.image_url}
                       alt={item.name}
                       className="w-20 h-20 object-cover rounded-lg"
@@ -189,15 +190,12 @@ export default function Cart() {
                     </span>
                   </div>
 
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Tax</span>
-                    <span className="font-semibold">${tax.toFixed(2)}</span>
-                  </div>
+                  <p className="text-sm text-gray-500">Prices include GST</p>
 
-                  {subtotal < 50 && (
+                  {deliveryFee > 0 && (
                     <div className="bg-orange-50 p-3 rounded-lg">
                       <p className="text-sm text-orange-700">
-                        Add ${(50 - subtotal).toFixed(2)} more for free delivery!
+                        Add ${(FREE_DELIVERY_THRESHOLD - subtotal).toFixed(2)} more for free delivery!
                       </p>
                     </div>
                   )}

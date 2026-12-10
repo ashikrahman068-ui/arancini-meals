@@ -19,6 +19,13 @@
         "snack",
         "dessert"
       ],
+      "enumColors": [
+        "yellow",
+        "green",
+        "blue",
+        "purple",
+        "pink"
+      ],
       "description": "Meal category"
     },
     "cuisine_type": {
@@ -54,13 +61,43 @@
       },
       "description": "Dietary restrictions and preferences"
     },
+    "allergens": {
+      "type": "array",
+      "items": {
+        "type": "string",
+        "enum": [
+          "gluten",
+          "wheat",
+          "milk",
+          "egg",
+          "peanut",
+          "tree_nuts",
+          "sesame",
+          "soy",
+          "fish",
+          "crustacean",
+          "mollusc",
+          "lupin"
+        ]
+      },
+      "description": "Allergens the meal contains"
+    },
+    "is_halal": {
+      "type": "boolean",
+      "default": false,
+      "description": "Whether the meal is halal"
+    },
     "prep_time": {
       "type": "number",
-      "description": "Preparation time in minutes"
+      "description": "Kitchen preparation time in minutes (not shown to customers)"
     },
     "cook_time": {
       "type": "number",
       "description": "Cooking time in minutes"
+    },
+    "reheat_time": {
+      "type": "string",
+      "description": "Customer reheating time, e.g. '2\u20133 min', or 'No heating needed' for cold meals"
     },
     "servings": {
       "type": "number",
@@ -68,7 +105,7 @@
     },
     "price": {
       "type": "number",
-      "description": "Price per serving"
+      "description": "Price per serving, GST included"
     },
     "image_url": {
       "type": "string",
@@ -97,7 +134,7 @@
       "items": {
         "type": "string"
       },
-      "description": "Cooking instructions"
+      "description": "Customer reheating and serving instructions"
     },
     "nutrition": {
       "type": "object",

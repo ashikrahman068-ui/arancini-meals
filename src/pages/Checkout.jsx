@@ -24,6 +24,7 @@ import {
 } from 'lucide-react';
 import { toast } from 'sonner';
 import { format } from 'date-fns';
+import { getDeliveryFee, FREE_DELIVERY_THRESHOLD } from '@/lib/pricing';
 
 export default function Checkout() {
   const navigate = useNavigate();
@@ -44,9 +45,8 @@ export default function Checkout() {
   const [deliveryTimeSlot, setDeliveryTimeSlot] = useState('morning');
 
   const subtotal = getSubtotal();
-  const deliveryFee = subtotal >= 50 ? 0 : 8.99;
-  const tax = subtotal * 0.1; // 10% tax
-  const total = subtotal + deliveryFee + tax;
+  const deliveryFee = getDeliveryFee(subtotal);
+  const total = subtotal + deliveryFee; // prices already include GST
 
   useEffect(() => {
     checkAuth();
@@ -100,7 +100,7 @@ export default function Checkout() {
         })),
         subtotal,
         delivery_fee: deliveryFee,
-        tax,
+        tax: 0,
         total,
         delivery_address: deliveryAddress,
         delivery_date: format(deliveryDate, 'yyyy-MM-dd'),
@@ -330,10 +330,7 @@ export default function Checkout() {
                       )}
                     </span>
                   </div>
-                  <div className="flex justify-between">
-                    <span className="text-gray-600">Tax</span>
-                    <span className="font-semibold">${tax.toFixed(2)}</span>
-                  </div>
+                  <p className="text-gray-500">Prices include GST</p>
                 </div>
 
                 <Separator />
@@ -347,7 +344,7 @@ export default function Checkout() {
                 {/* Free Delivery Notice */}
                 {deliveryFee > 0 && (
                   <div className="bg-blue-50 rounded-lg p-3 text-xs text-blue-700">
-                    Add ${(50 - subtotal).toFixed(2)} more for free delivery!
+                    Add ${(FREE_DELIVERY_THRESHOLD - subtotal).toFixed(2)} more for free delivery!
                   </div>
                 )}
 

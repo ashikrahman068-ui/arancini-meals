@@ -108,6 +108,11 @@ function LayoutContent({ children, currentPageName }) {
   // Add Manage Blog for admins
   if (userRole === 'admin') {
     navigationItems.push({
+      name: "Manage Meals",
+      url: "/ManageMeals",
+      icon: UtensilsCrossed
+    });
+    navigationItems.push({
       name: "Manage Blog",
       url: createPageUrl("ManageBlog"),
       icon: Receipt
